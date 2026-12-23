@@ -1,0 +1,13 @@
+\begin{tabular}{@{}ll cccccc l@{}}
+\toprule
+& & Original & One & Version & Routing, & Neighbors, & Best single & \multicolumn{1}{c}{Lead of routing} \\
+Task & Solver & instruction & winner & routing & $\lambda=1$ & embeddings & version$^{*}$ & \multicolumn{1}{c}{[95\% CI]} \\
+\midrule
+Banking77 & Qwen2.5 1.5B & 46.5 & 46.5 & 52.3 & 49.6 & 53.3 & 47.9 & \ld{$+$5.9}{[2.7, 9.2]} \\
+ & Qwen2.5 7B & 67.0 & 58.4 & 60.9 & 66.2 & 69.1 & 67.0 & \ld{$+$2.5}{[$-$0.2, 5.3]} \\
+TREC & Qwen2.5 1.5B & 13.5 & 37.9 & 42.4 & 44.3 & 43.8 & 37.9 & \ld{$+$4.5}{[1.0, 8.0]} \\
+ & Qwen2.5 7B & 37.5 & 54.3 & 58.0 & 60.0 & 56.3 & 54.3 & \ld{$+$3.7}{[0.8, 6.6]} \\
+GSM8K & Qwen2.5 1.5B & 80.7 & 79.9 & 80.5 & 80.5 & 80.9 & 83.4 & \ld{$+$0.6}{[$-$2.3, 3.3]} \\
+ & Qwen2.5 7B & 93.6 & 94.5 & 94.5 & 93.9 & 94.5 & 94.5 & \ld{0.0}{[0.0, 0.0]} \\
+\bottomrule
+\end{tabular}

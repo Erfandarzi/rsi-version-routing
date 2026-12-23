@@ -1,0 +1,103 @@
+{
+"by_type.all.edits": [
+642.0
+],
+"by_type.all.gain": [
+12.704417,
+11.673326,
+13.774917
+],
+"by_type.all.lost": [
+5.882885,
+5.155733,
+6.62806
+],
+"by_type.late.edits": [
+131.0
+],
+"by_type.late.gain": [
+5.546013,
+4.541174,
+6.602148
+],
+"by_type.late.lost": [
+3.557936,
+2.669065,
+4.529788
+],
+"words.math": [
+0.02833
+],
+"words.class": [
+0.234152
+],
+"words.math.max": [
+0.033974
+],
+"words.class.min": [
+0.082697
+],
+"rising.class": [
+9.0
+],
+"peak.math.min": [
+64.0
+],
+"peak.math.max": [
+64.0
+],
+"weak.qwen35": [
+68.548387
+],
+"weak.others": [
+25.757576
+],
+"weak.others.min": [
+9.677419
+],
+"length.banking77.qwen.longest": [
+0.0
+],
+"length.banking77.qwen.shortest": [
+1.0
+],
+"length.banking77.qwen7.longest": [
+0.0
+],
+"length.banking77.qwen7.shortest": [
+0.0
+],
+"length.trec.qwen.longest": [
+0.0
+],
+"length.trec.qwen.shortest": [
+0.0
+],
+"length.trec.qwen7.longest": [
+0.0
+],
+"length.trec.qwen7.shortest": [
+0.0
+],
+"length.gsm8k.qwen.longest": [
+1.0
+],
+"length.gsm8k.qwen.shortest": [
+0.0
+],
+"length.gsm8k.qwen7.longest": [
+0.0
+],
+"length.gsm8k.qwen7.shortest": [
+0.0
+],
+"marker.refused": [
+113.0
+],
+"marker.none": [
+38.0
+],
+"marker.words": [
+75.0
+]
+}

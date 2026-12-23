@@ -1,0 +1,50 @@
+\section{Why one winner falls behind}
+\label{sec:theory}
+
+An edit that teaches a version to handle one kind of question often costs it another kind. The theory follows what such specialization is worth to one winner and to routing as versions accumulate. Questions come in types $g=1,\dots,G$ with shares $\pi_g>0$, and version $v$ answers type $g$ correctly with probability $A_v(g)$. The best single version among $k$ and the best version for every type reach
+\begin{equation}
+\label{eq:values}
+W_k=\max_{v\le k}\sum_{g=1}^{G}\pi_g A_v(g)
+\ \ \text{and}\ \ 
+R_k=\sum_{g=1}^{G}\pi_g\max_{v\le k}A_v(g).
+\end{equation}
+The versions are random, because the search that writes them is. We split $A_v(g)=c_v-d_g+s_v(g)$ into the general skill $c_v$ of a version, the difficulty $d_g$ of a type with $\sum_g\pi_gd_g=0$, and the specialization $s_v(g)$.
+
+\begin{assumption}[Specialization]
+\label{ass:spec}
+For every version $v$, the values $s_v(1),\dots,s_v(G)$ have mean zero, lie in an interval of length $r>0$ and are independent, or negatively associated \citep{joagdev1983negative} as when strength on one type costs strength on another. Versions may depend on each other in any way, as successive edits do.
+\end{assumption}
+
+\begin{theorem}[One winner averages specialization away]
+\label{thm:scale}
+Let $G_{\mathrm{eff}}=1/\sum_g\pi_g^2$ be the effective number of types. Under \cref{ass:spec}, for every $k\ge1$,
+\begin{align}
+\Ex W_k&\le \Ex\max_{v\le k}c_v+r\sqrt{\frac{\log k}{2\,G_{\mathrm{eff}}}}\,,\label{eq:winner}\\
+\Ex R_k&=\sum_{g=1}^{G}\pi_g\,\Ex\max_{v\le k}\bigl\{c_v+s_v(g)\bigr\}.\label{eq:routing}
+\end{align}
+If all versions share one general skill $c$ and $\Delta_k=\Ex R_k-c$ is what routing gains from $k$ versions, then a winner picked from $K$ versions can match it, $\Ex W_K\ge\Ex R_k$, only if
+\begin{equation}
+\label{eq:exp}
+K\ \ge\ \exp\!\left(\frac{2\,G_{\mathrm{eff}}\,\Delta_k^2}{r^2}\right).
+\end{equation}
+Exponential growth in $G$ can also be enough. If, with the same common $c$, $s_v(g)=\pm r/2$ with equal probability, independently over types and versions, then $\Delta_k=\frac r2(1-2^{1-k})$ for any number of types, and $K=\lceil k\log 2\rceil\,2^{G}$ versions suffice.
+\end{theorem}
+
+In \cref{eq:winner} the specialization of a version is averaged over all types before the maximum is taken, which shrinks it by $\sqrt{G_{\mathrm{eff}}}$. In \cref{eq:routing} the maximum is taken inside each type and nothing is lost. The proof treats the averaged specialization as a sub-Gaussian variable with scale $r/(2\sqrt{G_{\mathrm{eff}}})$. On average, the largest of $k$ such variables exceeds zero by at most $\sqrt{2\log k}$ times this scale, however the versions depend on each other. Suppose there are twenty equally common types and each version is good at each of them half of the time, independently. Relative to an average version, routing over five versions collects 94\% of the possible gain. One winner collects 26\% from the same five versions and 65\% from 493. When one version is close to the best on every type, the two quantities nearly coincide and routing has little to add. \Cref{sec:why} finds both cases in the data.
+
+Routing also has to be learned, and every further version is one more way to be fooled by noise. The next result bounds this price. Let the $n$ checked questions and the new question be independent draws from one distribution, and let $\mu_v(x)$ be the probability that version $v$ is right on a question with features $x$. The prediction in \cref{eq:ridge} is a weighted vote of the checks, $\hat f_v(x)=\sum_i w_i(x)Y_{iv}$, with weights $w(x)=\frac1n\mathbf 1+(I-\frac1n\mathbf 1\mathbf 1^{\!\top})\,s(x)$ that add up to one. It misses $\mu_v(x)$ by noise and by the smoothing error $B_v(x)=\sum_iw_i(x)\mu_v(x_i)-\mu_v(x)$.
+
+\begin{theorem}[A further version costs little]
+\label{thm:cost}
+Fix the versions and the penalty $\lambda$ before the checks are drawn. Let $\hat v(x)$ be the version that routing selects and $b(x)=\max_{v\le k}B_v(x)-\min_{v\le k}B_v(x)$ the spread of the smoothing errors. Then
+\begin{equation}
+\label{eq:cost}
+\begin{aligned}
+\Ex\,\mu_{\hat v(x)}(x)\ \ge{}\ &\Ex\max_{v\le k}\mu_v(x)-\Ex\,b(x)\\
+&-\sqrt{\frac{\log k}{2}}\;\Ex\,\lVert w(x)\rVert_2 .
+\end{aligned}
+\end{equation}
+If $\mu_v(x)=a_v+\beta_v^{\top}x$ and any two slopes satisfy $\lVert\beta_u-\beta_v\rVert_2\le L$, then $b(x)\le L\,\lVert X^{\top}w(x)-x\rVert_2$ for any number of versions. If $\lambda$ is picked from $\Lambda$ on the same checks, as in \cref{alg:routing}, then \cref{eq:cost} holds at the picked $\lambda$ with $\sqrt{\log k/2}$ replaced by $\sqrt{2\log(k|\Lambda|n)}$ and $1/n$ subtracted.
+\end{theorem}
+
+The proof compares the selected version with the best one. In expectation, noise costs at most the largest of $k$ weighted sums of independent errors, each with scale $\lVert w(x)\rVert_2/2$, and smoothing costs at most $b(x)$. Difficulty that shifts all versions equally cancels in $b(x)$, so only the differences between versions have to be learned. The first term is what the words of a question can reveal about the right version, and it can only rise as versions are added. Their number enters the noise through $\sqrt{\log k}$, so going from 32 to 493 versions raises the last term by a third, and it leaves the bound on the smoothing error unchanged. The penalty caps the noise, since $\lVert w(x)\rVert_2^2\le\frac1n+\frac1{4\lambda}$, and more checks tend to lower the smoothing error, because the checked questions can then rebuild the new one more closely. One winner is the case $w=\mathbf 1/n$. It has the smallest noise and, where versions specialize, a smoothing error that no amount of data removes. Proofs are in \cref{app:proofs}.

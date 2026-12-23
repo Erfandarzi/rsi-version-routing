@@ -1,0 +1,34 @@
+\section{Version routing}
+\label{sec:method}
+
+A \emph{version} is an instruction that a solver follows. A search, which may be a self-improvement loop or a prompt optimizer, produces versions $v_1,v_2,\dots$ in this order, starting from the original. A \emph{check} is one version answering one labelled question. With $k$ versions and $n$ checked questions, the checks form a table $Y\in\{0,1\}^{n\times k}$, where $Y_{iv}=1$ if version $v$ is right on question $q_i$. Current practice ships \emph{one winner}, the version with the highest column mean $\bar Y_v$, and it answers all future questions.
+
+\begin{algorithm}[t]
+\caption{Version routing}
+\label{alg:routing}
+\begin{algorithmic}
+\STATE {\bfseries Input:} versions $v_1,\dots,v_k$ from any search; checks $Y\in\{0,1\}^{n\times k}$ on questions $q_1,\dots,q_n$; penalties $\Lambda=\{1,2,4,8,16,32,\infty\}$
+\STATE $x_i\leftarrow$ word counts of $q_i$, scaled to unit length
+\FOR{$\lambda\in\Lambda$}
+\STATE $h_\lambda\leftarrow$ number of checked questions answered correctly when each fifth of them is routed by \cref{eq:ridge} fitted on the other four
+\ENDFOR
+\STATE $\lambda\leftarrow$ the penalty with the largest $h_\lambda$ \hfill (ties: the largest)
+\STATE {\bfseries For each new question} with features $x$:
+\STATE \quad $\hat v\leftarrow\arg\max_v\hat f_v(x)$ \hfill (ties: the earliest)
+\STATE \quad answer with version $\hat v$ \hfill (one call of the solver)
+\end{algorithmic}
+\end{algorithm}
+
+Version routing reads the same table by rows as well as by columns. It asks which versions were right on questions that look like the new one. For a question with features $x$, it predicts the success of every version by kernel ridge regression \citep{hoerl1970ridge},
+\begin{equation}
+\label{eq:ridge}
+\begin{aligned}
+\hat f_v(x)&=\bar Y_v+\sum_{i=1}^{n}s_i(x)\bigl(Y_{iv}-\bar Y_v\bigr),\\
+s(x)&=\bigl(XX^{\!\top}+\lambda I\bigr)^{-1}Xx,
+\end{aligned}
+\end{equation}
+where the rows of $X$ are the features $x_1,\dots,x_n$, and it gives the question to the version with the highest prediction. The features are plain word counts of the question, scaled to unit length. They need no other model and nothing beyond the text of the question.
+
+The penalty $\lambda$ sets how far a prediction may move away from the column mean. We choose it by five-fold cross-validation on the same checks \citep{stone1974cross}, scored by the number of questions that the routed versions get right (\cref{alg:routing}). At $\lambda=\infty$ the prediction is $\bar Y_v$ for every question, so version routing contains one winner as a special case and can return to it when the words say nothing about the versions.
+
+The method leaves the search untouched and needs no checks beyond those that pick a winner. It only solves linear systems of size at most $n\times n$, and a new question still costs one solver call.

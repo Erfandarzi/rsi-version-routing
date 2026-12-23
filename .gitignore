@@ -1,0 +1,16 @@
+# built files and caches
+build/
+source.zip
+__pycache__/
+.pytest_cache/
+.DS_Store
+# superseded scratch scripts
+analysis/exploratory/
+# records computed from unreleased runs stay local; the tables and the summary numbers that the text check reads are kept
+generated/*
+!generated/tab_*.tex
+!generated/facts.json
+!generated/robust.json
+!generated/theorem2.json
+!generated/explain.json
+!generated/pools.json

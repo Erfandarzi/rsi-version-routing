@@ -1,0 +1,23 @@
+\begin{tabular}{@{}llr ccc ccc c l@{}}
+\toprule
+& & & \multicolumn{3}{c}{One winner} & \multicolumn{3}{c}{Version routing} & Best single & \multicolumn{1}{c}{Lead of routing,} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Solver & Questions & Versions & 8 & 32 & all & 8 & 32 & all & version$^{*}$ & \multicolumn{1}{c}{all versions [95\% CI]} \\
+\midrule
+Qwen2.5 1.5B & Banking77 A & 96 & 38.4 & 38.6 & 37.3 & 39.0 & 40.8 & \textbf{43.3} & 42.3 & \ld{$+$6.0}{[2.7, 9.3]} \\
+ & TREC A & 124 & 27.4 & 30.1 & 30.2 & 31.6 & 39.4 & \textbf{45.0} & 35.2 & \ld{$+$14.8}{[11.0, 18.7]} \\
+ & TREC A, new loops & 74 & 32.6 & 39.7 & 41.7 & 35.3 & 44.4 & \textbf{47.3} & 41.7 & \ld{$+$5.7}{[2.5, 8.8]} \\
+ & TREC B & 204 & 36.2 & 42.5 & 45.0 & 40.4 & 48.6 & \textbf{54.5} & 49.8 & \ld{$+$9.5}{[6.2, 12.8]} \\
+ & GSM8K A & 71 & 65.9 & 67.8 & 68.2 & 65.7 & 68.4 & \textbf{70.0} & 71.0 & \ld{$+$1.9}{[$-$0.2, 3.9]} \\
+ & GSM8K B & 149 & 68.4 & 69.4 & 69.0 & 68.1 & 69.9 & \textbf{70.1} & 74.3 & \ld{$+$1.1}{[$-$1.4, 3.6]} \\
+Qwen2.5 1.5B, 8-bit & TREC A & 148 & 31.6 & 34.6 & 33.3 & 34.1 & 42.3 & \textbf{49.7} & 38.8 & \ld{$+$16.3}{[12.5, 20.2]} \\
+\addlinespace[2pt]
+Qwen2.5 7B & TREC A & 92 & 50.9 & 53.9 & 53.8 & 52.9 & 56.5 & \textbf{57.8} & 56.3 & \ld{$+$4.0}{[1.2, 6.8]} \\
+ & TREC B & 133 & 55.2 & 57.5 & 58.5 & 58.1 & 62.4 & \textbf{66.2} & 61.7 & \ld{$+$7.7}{[4.5, 11.0]} \\
+\addlinespace[2pt]
+Qwen3.5 4B & Banking77 A & 351 & 65.6 & 67.5 & 70.7 & 66.2 & 68.5 & 70.7 & 72.8 & \ld{0.0}{[$-$3.2, 3.2]} \\
+ & TREC B & 493 & 68.7 & 71.7 & \textbf{78.7} & 70.7 & 74.0 & 78.0 & 78.7 & \ld{$-$0.7}{[$-$3.0, 1.7]} \\
+\midrule
+\rowcolor{mist}\multicolumn{2}{@{}l}{Average of the 11 pools} & & 49.2 & 52.1 & 53.3 & 51.1 & 55.9 & \textbf{59.3} & 56.6 & \ld{$+$6.0}{[5.0, 7.0]} \\
+\bottomrule
+\end{tabular}

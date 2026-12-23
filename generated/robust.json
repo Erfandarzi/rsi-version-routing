@@ -1,0 +1,65 @@
+{
+"math.loose.winner": [
+87.207031
+],
+"math.loose.routing": [
+87.5
+],
+"math.mixed.winner": [
+83.300781
+],
+"math.mixed.routing": [
+76.464844
+],
+"math.mixed.fixed": [
+73.828125
+],
+"math.strict.winner": [
+83.789062
+],
+"math.strict.routing": [
+84.375
+],
+"math.strict.fixed": [
+83.398438
+],
+"cell.gap": [
+0.390625
+],
+"loo.s2.min": [
+2.265625
+],
+"loo.s2.max": [
+3.4375
+],
+"loo.s2.growth.min": [
+1.015625
+],
+"loo.s2.growth.max": [
+2.773438
+],
+"loo.s4.min": [
+5.000667
+],
+"loo.s4.max": [
+6.701
+],
+"loo.s4.no_trecA": [
+3.643809
+],
+"loo.s4.trecB": [
+5.5
+],
+"use.versions": [
+46.440909
+],
+"use.top": [
+28.44697
+],
+"use.late": [
+76.893939
+],
+"time.fit": [
+0.22526
+]
+}

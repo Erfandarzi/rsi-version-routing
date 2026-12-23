@@ -1,0 +1,59 @@
+\section{Proofs}
+\label{app:proofs}
+
+Both proofs use Hoeffding's lemma. If $Z$ has mean zero and lies in an interval of length $\ell$, then $\Ex e^{tZ}\le e^{t^2\ell^2/8}$ for all $t$ \citep{hoeffding1963probability,boucheron2013concentration}. It gives the following bound on a maximum.
+
+\begin{lemma}
+\label{lem:max}
+Let $Z_1,\dots,Z_k$ be random variables on one probability space, possibly dependent, with $\Ex e^{tZ_v}\le e^{t^2\sigma^2/2}$ for all $t>0$. Then $\Ex\max_{v\le k}Z_v\le\sigma\sqrt{2\log k}$.
+\end{lemma}
+\begin{proof}
+For $k=1$, the assumption gives $e^{t\Ex Z_1}\le\Ex e^{tZ_1}\le e^{t^2\sigma^2/2}$, so $\Ex Z_1\le t\sigma^2/2$ for all $t>0$ and $\Ex Z_1\le0$. For $k\ge2$ and $t>0$, Jensen's inequality yields
+\[
+\exp\bigl(t\,\Ex\max_vZ_v\bigr)\le\Ex\exp\bigl(t\max_vZ_v\bigr)\le\sum_{v\le k}\Ex e^{tZ_v}\le k\,e^{t^2\sigma^2/2}.
+\]
+Hence $\Ex\max_vZ_v\le\log k/t+t\sigma^2/2$, and $t=\sqrt{2\log k}/\sigma$ gives the claim. If $\sigma=0$, let $t\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:scale}]
+\emph{One winner.} Put $Z_v=\sum_g\pi_gs_v(g)$. The terms $\pi_gs_v(g)$ have mean zero and lie in intervals of length $\pi_gr$. For $t>0$, each $e^{t\pi_gs_v(g)}$ increases in $s_v(g)$, so independence or negative association gives the first inequality below \citep{joagdev1983negative}, and Hoeffding's lemma the second,
+\[
+\Ex e^{tZ_v}\le\prod_{g}\Ex e^{t\pi_gs_v(g)}\le\exp\Bigl(\frac{t^2r^2}{8}\sum_g\pi_g^2\Bigr)=\exp\Bigl(\frac{t^2}{2}\cdot\frac{r^2}{4\,G_{\mathrm{eff}}}\Bigr).
+\]
+Since $\sum_g\pi_g=1$ and $\sum_g\pi_gd_g=0$, the accuracy of version $v$ is $\sum_g\pi_gA_v(g)=c_v+Z_v$, and therefore $W_k=\max_v(c_v+Z_v)\le\max_vc_v+\max_vZ_v$. \Cref{lem:max} with $\sigma=r/(2\sqrt{G_{\mathrm{eff}}})$ bounds the expectation of the last term by $r\sqrt{\log k/(2G_{\mathrm{eff}})}$, which is \cref{eq:winner}. The lemma allows any dependence between versions, and nothing was assumed about the joint law of $c_v$ and $s_v$.
+
+\emph{Routing.} The difficulties do not depend on $v$ and average to zero, so $R_k=\sum_g\pi_g\max_{v\le k}\{c_v+s_v(g)\}$, and \cref{eq:routing} is linearity of expectation.
+
+\emph{Matching routing.} Let $c_v=c$ for all $v$. Then $\Delta_k=\sum_g\pi_g\Ex\max_{v\le k}s_v(g)\ge\sum_g\pi_g\Ex s_1(g)=0$. If $\Ex W_K\ge\Ex R_k=c+\Delta_k$, then \cref{eq:winner} with $K$ versions gives $\Delta_k\le r\sqrt{\log K/(2G_{\mathrm{eff}})}$. Both sides are nonnegative, so squaring and solving for $K$ yields \cref{eq:exp}.
+
+\emph{Exponentially many versions suffice.} Let $s_v(g)=\pm r/2$ with equal probability, independently over $g$ and $v$. The maximum of $k$ such values is $-r/2$ with probability $2^{-k}$ and $r/2$ otherwise, so $\Delta_k=\frac r2(1-2^{1-k})$. Among $K$ versions, the probability that none has $s_v(g)=r/2$ for all $g$ is
+\[
+(1-2^{-G})^K\le e^{-K2^{-G}}\le e^{-k\log2}=2^{-k}
+\]
+for $K=\lceil k\log2\rceil2^G$. If such a version exists, $W_K=c+r/2$. Otherwise $W_K\ge c-r/2$. Hence $\Ex W_K\ge c+\frac r2-r2^{-k}=c+\frac r2(1-2^{1-k})=\Ex R_k$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cost}]
+Write $x_1,\dots,x_n$ for the features of the checked questions and $x$ for those of the new question. \Cref{eq:ridge} reads $\hat f_v(x)=\bar Y_v+\sum_is_i(x)(Y_{iv}-\bar Y_v)$ with $\bar Y_v=\frac1n\sum_iY_{iv}$. Collecting the coefficient of $Y_{iv}$ gives $w_i(x)=\frac1n+s_i(x)-\frac1n\sum_js_j(x)$, which is the stated vector, and $\sum_iw_i(x)=1$. The weights depend on $x,x_1,\dots,x_n$ and $\lambda$, and on no outcome.
+
+Condition on $\mathcal X=(x,x_1,\dots,x_n)$ and split the prediction error into
+\[
+\hat f_v(x)-\mu_v(x)=N_v+B_v,\qquad N_v=\sum_iw_i(x)\bigl(Y_{iv}-\mu_v(x_i)\bigr),\qquad B_v=\sum_iw_i(x)\mu_v(x_i)-\mu_v(x).
+\]
+The checked questions are independent draws and the versions are fixed, so for each $v$ the outcomes $Y_{1v},\dots,Y_{nv}$ are independent given $\mathcal X$, with means $\mu_v(x_i)$. They may depend on each other across versions. Each term of $N_v$ has mean zero and lies in an interval of length $|w_i(x)|$, so by Hoeffding's lemma $\Ex[e^{tN_v}\mid\mathcal X]\le\exp(t^2\lVert w(x)\rVert_2^2/8)$. \Cref{lem:max} with $\sigma=\lVert w(x)\rVert_2/2$ yields
+\[
+\Ex\bigl[\max_{v\le k}N_v\bigm|\mathcal X\bigr]\le\lVert w(x)\rVert_2\sqrt{\frac{\log k}2}.
+\]
+Let $v^\star=v^\star(x)$ maximize $\mu_v(x)$ and let $\hat v=\hat v(x)$ maximize $\hat f_v(x)$. From $\hat f_{\hat v}(x)\ge\hat f_{v^\star}(x)$,
+\[
+\mu_{v^\star}(x)-\mu_{\hat v}(x)\le\bigl(\hat f_{\hat v}(x)-\mu_{\hat v}(x)\bigr)-\bigl(\hat f_{v^\star}(x)-\mu_{v^\star}(x)\bigr)
+=N_{\hat v}-N_{v^\star}+B_{\hat v}-B_{v^\star}\le\max_vN_v-N_{v^\star}+b(x).
+\]
+Given $\mathcal X$, the index $v^\star$ is fixed and $\Ex[N_{v^\star}\mid\mathcal X]=0$. Taking conditional expectations and then averaging over $\mathcal X$ gives \cref{eq:cost}. 
+
+\emph{Linear success.} If $\mu_v(x)=a_v+\beta_v^{\top}x$, the intercept cancels because the weights add up to one, so $B_u-B_v=(\beta_u-\beta_v)^{\top}\bigl(X^{\top}w(x)-x\bigr)$, and the Cauchy--Schwarz inequality gives $b(x)\le L\,\lVert X^{\top}w(x)-x\rVert_2$.
+
+\emph{Picked penalty.} Write $N_v^\lambda$, $w^\lambda$ and $b^\lambda$ for the quantities above at penalty $\lambda$, and let $\tau=\sqrt{2\log(k|\Lambda|n)}$. Given $\mathcal X$, the terms of $N_v^\lambda-N_{v^\star}^\lambda$ are independent, have mean zero and lie in intervals of length $2|w_i^\lambda(x)|$. By Hoeffding's lemma and Markov's inequality, this difference exceeds $\tau\lVert w^\lambda(x)\rVert_2$ with probability at most $e^{-\tau^2/2}=1/(k|\Lambda|n)$. With probability at least $1-1/n$ this happens for no version and no penalty in $\Lambda$. Then the loss $\mu_{v^\star}(x)-\mu_{\hat v}(x)$ is at most $b^\lambda(x)+\tau\lVert w^\lambda(x)\rVert_2$ for every $\lambda\in\Lambda$ at once, hence for the picked one. Otherwise it is at most one. Taking expectations gives the claim.
+\end{proof}
+
+The two parts of $w(x)$ are orthogonal, so $\lVert w(x)\rVert_2^2\le\frac1n+\lVert s(x)\rVert_2^2$. With the singular values $\sigma_j$ of $X$ and $\lVert x\rVert_2\le1$ we have $\lVert s(x)\rVert_2\le\max_j\sigma_j/(\sigma_j^2+\lambda)\le1/(2\sqrt\lambda)$, which is the cap on the noise in \cref{sec:theory}. With $\lambda=\infty$ we have $s(x)=0$ and $w=\mathbf 1/n$, and routing returns the version with the most correct checks. If the words of a question reveal its type and $\mu_v(x)=A_v(g(x))$, the first term on the right of \cref{eq:cost} is $R_k$ of \cref{eq:values}. The two theorems then combine. One winner reaches at most $W_k$, so routing is ahead of it whenever the gap $R_k-W_k$, which \cref{thm:scale} describes, exceeds the last two terms of \cref{eq:cost}.

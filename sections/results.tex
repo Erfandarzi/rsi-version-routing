@@ -1,0 +1,93 @@
+\section{Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\caption{\textbf{Accuracy as versions accumulate.} Each row pools the versions that many runs found for one solver and one set of 600 questions, A or B. Both rules see the same 300 checks per version and are scored on the other 300 questions, with the halves swapped. Columns 8 and 32 average over 100 random orders of the runs. $^{*}$Picked with the test answers, for reference. Bold marks the more accurate rule.}
+\label{tab:pools}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.9pt}
+\input{generated/tab_pools.tex}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_results.pdf}
+\caption{\textbf{Accuracy against the number of versions.} \emph{(a)} Average of the 11 pools of \cref{tab:pools}. \emph{(b)} Average of 21 GEPA searches. \emph{(c)} Versions of three of these searches on two new solvers and three tasks. Shading is the 95\% interval of the lead over one winner. $^{*}$Picked with the test answers.}
+\label{fig:results}
+\end{figure*}
+
+\subsection{Loops, searches and pools}
+\label{sec:setup}
+
+\textbf{Loops and searches.} We use the runs released by \citet{hu2026winners} and 32 new ones. In each round of a loop, an editor model reads mistakes of the current instruction and writes new ones. They are scored on 16 to 256 labelled questions, and the best one replaces the current instruction if its score is higher or, in some runs, if it passes a stricter test. The tasks are Banking77 with 77 intents \citep{casanueva2020banking}, TREC with 50 kinds of question \citep{li2002learning} and the math problems of GSM8K \citep{cobbe2021gsm8k}. Solvers are Qwen2.5 with 1.5B and 7B parameters \citep{qwen2024qwen25} and Qwen3.5 4B \citep{qwen2026qwen35}. The same release holds \val{21}{s1.searches} complete runs of GEPA \citep{agrawal2026gepa}, with \val{294}{s1.versions} versions, along with partly scored GEPA runs and MIPROv2 runs \citep{opsahl2024mipro}.
+
+\textbf{Pools.} To follow accumulation beyond one run, we pool all versions that any run kept for the same solver and the same 600 test questions, which were held out from all runs. There are \val{11}{s4.pools} pools with more than 64 versions. Runs enter a pool in random order, so that each pool size is an average over 100 orders. In the searches, both rules use the 256 validation scores that GEPA collects anyway. Intervals are 95\% paired bootstrap intervals over questions, and also over runs where results average over runs (\cref{app:data}).
+
+\subsection{One winner levels off and routing keeps gaining}
+\label{sec:pools}
+
+\Cref{tab:pools} and \cref{fig:results}a show what accumulation is worth. With eight versions the two rules are close, at \val{49.2}{s4.all.winner.8}\% and \val{51.1}{s4.all.routing.8}\%. With 16, routing is already as accurate as one winner over the full pools (\val{53.7}{s4.all.routing.16}\% and \val{53.3}{s4.all.winner.all}\%), which hold \val{176}{s4.mean_size} versions on average. Going from 32 versions to the full pool adds \val{1.2}{s4.all.winner.gain32} points to one winner (CI \ci{0.6}{1.7}{s4.all.winner.gain32}) and \val{3.4}{s4.all.routing.gain32} to version routing (\ci{2.8}{4.1}{s4.all.routing.gain32}). In all \val{nine}{rising.class} classification pools the accuracy of routing rises at every size up to the last, and in the two math pools it peaks at \val{64}{peak.math.max} versions. At full size, routing leads by \val{6.0}{s4.all.lead.all} points on average (\ci{5.0}{7.0}{s4.all.lead.all}) and by as much as \val{16.3}{s4.max_lead}. With 64 versions it leads in all \val{11}{s4.ahead64} pools. On average it spreads 300 questions over \val{46}{use.versions} versions.
+
+The ceiling of one winner is plain in \val{nine}{s4.ceiling32} pools (\cref{fig:pools}). At no size, up to \val{204}{s4.ceiling32_max_versions} versions, does it reach the accuracy that routing has with 32. A better choice of the winner would not lift this ceiling. The best single version of each pool, picked with the test answers themselves, stays \val{2.7}{s4.all.vs_best} points behind routing (\ci{1.6}{3.9}{s4.all.vs_best}). A pool knows more than any of its versions.
+
+The lead is not the same everywhere. It is largest on classification, at \val{7.0}{s4.class.lead.all} points (\ci{5.9}{8.2}{s4.class.lead.all}), and \val{1.5}{s4.math.lead.all} points on the two math pools (\ci{$-$0.1}{3.1}{s4.math.lead.all}). With Qwen3.5 4B, routing leads by \val{1.6}{s4.qwen35.lead.64} points at 64 versions (\ci{1.0}{2.2}{s4.qwen35.lead.64}), and one winner draws level at full size ($-$\val{0.3}{-s4.qwen35.lead.all}, \ci{$-$2.3}{1.7}{s4.qwen35.lead.all}). \Cref{sec:why} explains these differences. With the four smaller pools (\val{31}{s4.small.min} to \val{47}{s4.small.max} versions) the average lead is \val{5.0}{s4.all15.lead.all} (\ci{4.2}{5.8}{s4.all15.lead.all}, \cref{app:pools}).
+
+The average does not rest on one pool or one choice. It stays between \val{5.0}{loo.s4.min} and \val{6.7}{loo.s4.max} points when any one pool is left out, and it is \val{3.6}{loo.s4.no_trecA} without the four pools on set A of TREC, which include the two largest leads. With $\lambda=1$ throughout it is \val{5.5}{s4.all.lead_fixed.all}. Without the \val{8}{s4.clean.share}\% of test questions whose text also occurs among the checks or in the data of a run, it is \val{5.9}{s4.clean.lead}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pools.pdf}
+\caption{\textbf{Every pool as it grows.} Accuracy of one winner and of version routing in each of the 11 pools of \cref{tab:pools}, averaged over 100 orders of the runs. The label \emph{new} marks the new loops.}
+\label{fig:pools}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{\textbf{Ways to use the same versions.} Accuracy (\%) with all versions, and lead over one winner in points. \emph{Left:} the 11 pools of \cref{tab:pools}. \emph{Middle:} 21 GEPA searches, 600 test questions each. \emph{Right:} the versions of three of them on Qwen2.5 1.5B and 7B, with 256 new questions for the checks and 512 for the test per task. Regions and neighbors are routers that use the same checks. Every rule calls the solver once per question, except the vote, which calls it 14 to 16 times. $\lambda=1$ is the variant whose test on new solvers was fixed in advance. $^{*}$Picked with the test answers. Shading marks our method.}
+\label{tab:search}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\input{generated/tab_search.tex}
+\end{table*}
+
+\subsection{Single searches and new solvers}
+\label{sec:search}
+
+The contrast appears inside single searches too (\cref{tab:search}, \cref{fig:results}b). One winner is no better with all versions of a GEPA run than with the first four, at \val{68.3}{s1.one_winner.all}\% against \val{68.5}{s1.one_winner.4}\%. Routing goes from \val{69.3}{s1.version_routing.4}\% to \val{70.4}{s1.version_routing.all}\% and leads by \val{2.1}{s1.version_routing.lead.all} points (\ci{1.0}{3.4}{s1.version_routing.lead.all}). That is as much as the best single version of each search would gain (\val{2.0}{s1.best_single_version.lead.all}), and only the test answers reveal which one that is. Routing is ahead in \val{18}{s1.better} of \val{21}{s1.searches} searches and behind in \val{two}{s1.worse}. A search that stops after eight versions and routes them is \val{1.5}{s1.eight_vs_all} points ahead of the winner of the full search (\ci{0.3}{2.7}{s1.eight_vs_all}), at \val{43}{s1.calls.saving8}\% fewer solver calls during the search. Testing every version again on 300 new questions does not change the picture. The winner of this second test reaches \val{68.8}{s1.exit.tested}\% on the other 300, and routing without it \val{69.8}{s1.exit.routing}\% ($+$\val{1.0}{s1.exit.diff}, \ci{$-$0.5}{2.4}{s1.exit.diff}, \cref{app:searches}). Single loops are the smallest case. They keep \val{3.2}{s3.per_loop} versions on average, and the lead grows from \val{0.0}{s3.all.lead.2} points at two versions to \val{0.7}{s3.all.lead.8} at eight (\ci{0.5}{0.9}{s3.all.lead.8}, \cref{tab:loops}). Other optimizers point the same way. When both rules learn from 300 new questions, routing leads by \val{1.7}{opt.mipro_partial.retest.lead} points on \val{20}{opt.mipro_partial.retest.runs} MIPROv2 runs (\ci{0.4}{3.1}{opt.mipro_partial.retest.lead}) and by \val{1.2}{opt.gepa_partial.retest.lead} on \val{16}{opt.gepa_partial.retest.runs} further GEPA runs (\ci{$-$0.3}{2.8}{opt.gepa_partial.retest.lead}). With only the scores that the optimizer left behind, the leads are \val{0.5}{opt.mipro_partial.validation.lead} and \val{0.2}{opt.gepa_partial.validation.lead} (\cref{tab:optim}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_why.pdf}
+\caption{\textbf{Versions specialize.} \emph{(a)} Test questions that the $k$-th kept edit of a loop repairs and breaks, averaged over the greedy loops that keep at least $k$ edits. \emph{(b)} Accuracy of the best version for one type of question minus that of the overall winner, in points, averaged over the seven TREC pools. Versions are chosen on the checks and scored on the test questions. \emph{(c)} Lead of version routing against the gain from sending each question to the best version for its true type. On the dashed line, routing gains as much as the true type.}
+\label{fig:why}
+\end{figure*}
+
+Next we move the versions to solvers they were not written for. We take one search per task, let Qwen2.5 1.5B and 7B answer new questions with every version, and learn the routing for the new solver from 256 of them. Routing leads by \val{2.9}{s2.version_routing.lead.all} points (\ci{1.7}{4.0}{s2.version_routing.lead.all}), and the lead grows by \val{1.8}{s2.version_routing.growth} points from eight versions to all (\ci{0.6}{3.1}{s2.version_routing.growth}). The plan for this test had fixed the questions, the comparison and $\lambda=1$ before any of the \val{70{,}656}{s2.answers} answers existed. In this form the lead is \val{3.8}{s2.fixed_penalty.lead.all} points (\ci{2.4}{5.3}{s2.fixed_penalty.lead.all}) and its growth \val{2.2}{s2.fixed_penalty.growth} (\ci{0.9}{3.5}{s2.fixed_penalty.growth}). Each question still costs one solver call. In total, routing processed \val{19}{s2.tokens.saving}\% fewer tokens than one winner, and \val{1}{s2.tokens.fixed}\% more with $\lambda=1$ (\cref{app:searches}). A majority vote of all versions is as accurate, but calls the solver 14 to 16 times per question and processes \val{19}{s2.vote.ratio} times as many tokens.
+
+The gain does not hinge on one router. All seven routers in \cref{tab:search} are ahead of one winner in all three settings, whether they cluster the questions as Mixture-of-Prompts does, average over similar ones or regress, and whether they use words or sentence embeddings. Version routing is the best of them in the pools, \val{1.6}{s6.nearest_neighbors_embeddings.behind} points ahead of nearest neighbors on embeddings (\ci{0.7}{2.5}{s6.nearest_neighbors_embeddings.behind}), which in turn do best on the new solvers. What matters is that the version fits the question. If every question gets the version chosen for another one, the lead is gone (last row).
+
+\subsection{Specialization explains the lead}
+\label{sec:why}
+
+Why does one winner level off while its pool keeps improving? \Cref{fig:why}a follows \val{323}{edits.loops} loops edit by edit on their 600 test questions. The first kept edit repairs \val{79}{edits.1.repairs} answers and breaks \val{41}{edits.1.breaks}. From the fifth on, an edit repairs \val{34}{edits.late.repairs} and breaks \val{29}{edits.late.breaks}, which leaves \val{0.9}{edits.late.gain} points (\ci{0.5}{1.4}{edits.late.gain}). The loop still changes many answers for the better. What runs out is room in one version.
+
+Repairs and breaks fall on different kinds of question. TREC questions belong to six known types, one of them rare. When a late edit gains on a type with one half of the questions, it gains \val{5.5}{by_type.late.gain} points on this type with the other half (\ci{4.5}{6.6}{by_type.late.gain}), and when it loses, it loses \val{3.6}{by_type.late.lost} (\ci{2.7}{4.5}{by_type.late.lost}). The versions drift apart in this way. For each common type we take the version that is best on it according to the checks, and score it on the test questions (\cref{fig:why}b). On its own type it is \val{9.6}{heat.diag} points better than the overall winner, and on the other types it is \val{6.4}{-heat.off} points worse.
+
+This specialization accounts for the lead. If the true type of every question were known and each question went to the best version for its type, the gain over one winner would be \val{9.9}{types.oracle} points (\ci{8.5}{11.3}{types.oracle}). Version routing sees only the words and gains \val{8.2}{types.routing}, which is \val{83}{types.share}\% of it. Across the \val{seven}{types.pools} pools the two have a correlation of \val{0.999}{types.corr} (\cref{fig:why}c).
+
+The same line explains where the lead is small. In the TREC pool of Qwen3.5 4B, one version is strong on every type. The winner is right on at least \val{68.5}{weak.qwen35}\% of each common type, while in the other six pools it falls to \val{25.8}{weak.others}\% or less on one of them. Even the true type is then worth only \val{1.8}{pool.14.types} points, and routing has no lead. In math, the words of a problem say little about which version will solve it. Predicted and true differences between versions have a correlation of \val{0.03}{words.math}, against \val{0.23}{words.class} in classification. Cross-validation notices this and returns to one winner in \val{33}{s4.math.inf}\% of the orders at full size, against \val{6}{s4.class.inf}\% in classification. The lead stays at \val{1.5}{s4.math.lead.all} points in the pools and \val{0.3}{s2.math.lead} on the new solvers (\ci{$-$1.2}{1.7}{s2.math.lead}), against \val{4.2}{s2.class.lead} on the two classification tasks there (\ci{2.5}{5.8}{s2.class.lead}).
+
+\subsection{The lead grows with versions and with checks}
+\label{sec:needs}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_theory.pdf}
+\caption{\textbf{The two theorems in the pools.} \emph{(a)} Number of versions that one winner needs to be as accurate as routing over 2, 4, 8 and 16 versions, on the average curves of \cref{fig:results}a. For 16, the full pools of \val{176}{s4.mean_size} versions on average fall just short. \emph{(b)} Lead of version routing with 25 to 300 checks per version.}
+\label{fig:theory}
+\end{figure}
+
+\Cref{fig:theory} reads both theorems off the pools. By \cref{thm:scale}, one winner should need ever more versions to keep up. On average it needs \val{5}{match.4} to match routing over 4 (\ci{5.0}{5.5}{match.4}) and \val{17}{match.8} to match routing over 8 (\ci{15}{20}{match.8}). To match routing over 16, the full pools of \val{176}{s4.mean_size} versions are not quite enough. By \cref{thm:cost}, further versions should cost little, and more checks should lower the smoothing error. With $\lambda=1$, the distance that bounds this error, $\lVert X^{\top}w(x)-x\rVert_2$, falls from \val{0.87}{th.dist.25} at 25 checks to \val{0.68}{th.dist.300} at 300. It falls in every pool, while the noise $\lVert w(x)\rVert_2$ barely moves (\val{0.27}{th.noise.25} and \val{0.26}{th.noise.300}). The lead grows accordingly. With 25 checks per version it stays below one point at any size. With 300 it rises at every step, from \val{0.2}{few.300.2} points at two versions to \val{6.0}{few.300.all} at full size. From 50 checks on, the full pools always have the largest lead (\cref{tab:checks}). Accumulated versions and checks therefore work together, and a search that keeps both keeps improving.
+
+The labels behind the checks could also train a classifier directly. A linear classifier on the same labelled questions reaches \val{55.7}{clf.panel.trec}\% on TREC and \val{66.4}{clf.panel.banking77}\% on Banking77. In the pools of \cref{tab:pools}, version routing is above it in all four classification pools of the 7B and 4B solvers and below it in the five of the 1.5B solvers (\cref{tab:poolsfull}). Routing a language model is thus the better use of the labels once the solver is good enough for the task.

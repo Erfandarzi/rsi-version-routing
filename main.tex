@@ -1,0 +1,57 @@
+\documentclass{article}
+\ifdefined\pdfminorversion\pdfminorversion=7\relax\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype,graphicx,booktabs,xcolor,colortbl,enumitem}
+\definecolor{route}{HTML}{0F766E}\definecolor{mist}{HTML}{E9F3F1}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\hypersetup{pdftitle={Scaling Recursive Self-Improvement with Version Routing},colorlinks=true,linkcolor=route,citecolor=route,urlcolor=route}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\crefname{assumption}{Assumption}{Assumptions}
+\newcommand{\Ex}{\mathbb E}
+% A lead and its interval in one table cell.
+\newcommand{\ld}[2]{\makebox[2.15em][r]{#1}\,#2}
+% Numbers in the text: \val{shown}{source key} and \ci{low}{high}{source key}. analysis/check_text.py compares them with generated/facts.json.
+\newcommand{\val}[2]{#1}
+\newcommand{\ci}[3]{#1 to #2}
+\renewcommand{\dbltopfraction}{0.85}\renewcommand{\topfraction}{0.85}\renewcommand{\textfraction}{0.1}
+\icmltitlerunning{Scaling Recursive Self-Improvement with Version Routing}
+
+\begin{document}
+\twocolumn[
+\icmltitle{Scaling Recursive Self-Improvement with Version Routing}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
+\icmlkeywords{recursive self-improvement, prompt optimization, algorithm selection}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/method}
+\input{sections/theory}
+\input{sections/results}
+\input{sections/related}
+\input{sections/statements}
+
+\bibliography{refs}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{sections/proofs}
+\input{sections/appendix}
+\end{document}
