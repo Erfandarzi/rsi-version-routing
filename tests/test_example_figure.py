@@ -1,4 +1,4 @@
-"""Figure 1 and the two simple routers, recomputed without the code that made them."""
+"""Figure 2 and the two simple routers, recomputed without the code that made them."""
 import json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(R / "analysis"))

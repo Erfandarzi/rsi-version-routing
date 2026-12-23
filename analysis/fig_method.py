@@ -1,4 +1,4 @@
-"""Figure 1: five real test questions, the versions that answer them, and whether each answer is right. Everything shown is computed from the records of one pool."""
+"""Figure 2: five real test questions, the versions that answer them, and whether each answer is right. Everything shown is computed from the records of one pool."""
 import math
 from data import *; from policies import *; from draw import *
 FIG = Path(__file__).resolve().parents[1] / "figures"; SOLVER, PANEL, D = "qwen2.5-7b", "e19a", questions()["trec"]
@@ -12,16 +12,8 @@ def example():
     return dict(rows=[dict(text=q[i].replace(" ?", "?"), v=int(rou[i]) + 1, one=bool(Y[i, win[i]]), routed=bool(Y[i, rou[i]])) for i in k], best=int(win[k[0]]) + 1, N=Y.shape[1], runs=len(g["lists"]), acc=(100 * hits(Y, win).mean(), 100 * hits(Y, rou).mean()), Y=Y, q=q, win=win, rou=rou, right=[int(Y[i].sum()) for i in k])
 
 def draw(E, out):
-    R = E["rows"]; order = sorted(r["v"] for r in R); C = dict(zip(order, HUE)); assert len(C) == 5; W, H = 236, 169; A = Art(W, H); tint = lambda c, a=.86: mix(c, "#FFFFFF", a); dark = lambda c: mix(c, INK, .35); fs = 6.6; pw = max(A.width(r["text"], fs, "m") for r in R) + 9; px = (W - pw) / 2
-    # top: one model writes many versions of its instruction
-    A.text(0, 7, "Self-improvement", 8, INK, "b"); A.text(W, 7, f"one model, {E['N']} versions of its instruction", 6.8, GREY, anchor="end"); sy = 25; A.rect(0, sy - 8, 25, 16, 4, INK); A.text(12.5, sy + 2.6, "LLM", 7.4, "#FFFFFF", "b", "middle"); A.arrow(27.5, sy, 37.5, sy, INK, 1)
-    show = [1, 0, order[0], 0, order[1], order[2], 0, order[3], order[4], 0, E["best"], 0]
-    for v, x in zip(show, (45.5 + 16.2 * i for i in range(12))):
-        on = v in C or v == E["best"]; c = C.get(v, INK if on else MID); A.sheet(x, sy, 10.5, 14, c, sw=1.1 if on else .8, fill=tint(c) if on else "#FFFFFF")
-        if v: A.text(x, sy + 15.2, f"v{v}", fs, dark(c) if on else GREY, "s" if on else "r", "middle")
-    e, b = W - 1, sy + 21; A.path(f"M{e - 5} {sy}H{e - 3}Q{e} {sy} {e} {sy + 3}V{b - 3}Q{e} {b} {e - 3} {b}H15.5Q12.5 {b} 12.5 {b - 3}V{sy + 11.5}", MID, .9); A.head(12.5, sy + 9.2, -math.pi / 2, MID, 3)
-    # below: two ways to use them
-    hy, y0, dy = 63, 79, 15.4; my = y0 + 2 * dy; lx, rx = 9.5, 216.5; A.text(0, hy, "One winner", 8.6, GREY, "b"); A.text(W / 2, hy, "Questions", 6.8, GREY, anchor="middle"); A.text(W, hy, "Version routing", 8.6, TEAL, "b", "end")
+    R = E["rows"]; order = sorted(r["v"] for r in R); C = dict(zip(order, HUE)); assert len(C) == 5; W, H = 236, 111; A = Art(W, H); tint = lambda c, a=.86: mix(c, "#FFFFFF", a); dark = lambda c: mix(c, INK, .35); fs = 6.6; pw = max(A.width(r["text"], fs, "m") for r in R) + 9; px = (W - pw) / 2
+    hy, y0, dy = 7, 23, 15.4; my = y0 + 2 * dy; lx, rx = 9.5, 216.5; A.text(0, hy, "One winner", 8.6, GREY, "b"); A.text(W / 2, hy, "Questions", 6.8, GREY, anchor="middle"); A.text(W, hy, "Version routing", 8.6, TEAL, "b", "end")
     for i, r in enumerate(R):
         y = y0 + i * dy; c = C[r["v"]]; A.flow(px - 13, y, lx + 10.5, my, MID, 1.5); A.flow(px + pw + 13, y, rx - 7, y0 + order.index(r["v"]) * dy, c, 1.8); A.rect(px, y - 6.2, pw, 12.4, 6.2, tint(c)); A.text(W / 2, y + 2.3, r["text"], fs, INK, "m", "middle")
         for x, ok in ((px - 7, r["one"]), (px + pw + 7, r["routed"])): (A.tick if ok else A.cross)(x, y, 4.4, INK if ok else ORANGE)

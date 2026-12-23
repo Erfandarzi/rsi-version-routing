@@ -79,17 +79,17 @@ def loops():
     return pan, R
 
 def pools(smallest=60):
-    """Study 4: every version found by any search or loop for the same solver, scored on the same 600 questions."""
-    pan, R = loops(); G = collections.defaultdict(dict); gold = {}
-    for r in R: G[r["solver"], r["task"], r["pid"]]["loop:" + r["run"]] = [(v, r["bits"][v]) for v in r["ids"]]
+    """Study 4: every version found by any search or loop for the same solver, scored on the same 600 questions. `shipped` holds the version that each run returned."""
+    pan, R = loops(); G = collections.defaultdict(dict); gold, end = {}, {}
+    for r in R: G[r["solver"], r["task"], r["pid"]]["loop:" + r["run"]] = [(v, r["bits"][v]) for v in r["ids"]]; end["loop:" + r["run"]] = r["path"][-1]
     for p in sorted((SUP / "results/runs").glob("[GRSM]_*.json")):
         r = json.load(open(p)); t = r["args"]["task"]; gold[t] = r.get("gold_ids") or gold[t]; C = [(tag(json.dumps(c["instructions"])), c["gold_bits"]) for c in r["candidates"] if c.get("gold_bits")]
         pid = next(k for k, q in pan.items() if q["ids"] == gold[t])
-        if C: G["qwen3.5-4b", t, pid]["search:" + p.stem] = C
+        if C: G["qwen3.5-4b", t, pid]["search:" + p.stem] = C; end["search:" + p.stem] = tag(json.dumps(r["final_artifact"]))
     for (solver, task, pid), runs in sorted(G.items()):
         col, lib, lists = {}, [], []
         for n in sorted(runs):
             for v, b in runs[n]:
                 if v not in col: col[v] = len(lib); lib.append(bits(b))
             lists.append(list(dict.fromkeys(col[v] for v, _ in runs[n])))
-        if len(lib) >= smallest: yield dict(solver=solver, task=task, pid=pid, panel=pan[pid], origin=pan[pid]["origin"], lists=lists, Y=np.stack(lib, 1))
+        if len(lib) >= smallest: yield dict(solver=solver, task=task, pid=pid, panel=pan[pid], origin=pan[pid]["origin"], lists=lists, shipped=[col.get(end[n]) for n in sorted(runs)], Y=np.stack(lib, 1))

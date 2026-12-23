@@ -100,7 +100,144 @@
 "marker.words": [
 75.0
 ],
-"special.never": [
-78.3
+"shipped.versions": [
+535.0
+],
+"shipped.discarded": [
+1400.0
+],
+"shipped.routed": [
+56.047121
+],
+"expert.never": [
+86.014286
+],
+"expert.overall": [
+-3.761905
+],
+"expert.winner.DESC": [
+42.857143
+],
+"expert.winner.ENTY": [
+23.945678
+],
+"expert.winner.HUM": [
+70.067011
+],
+"expert.winner.LOC": [
+49.772641
+],
+"expert.winner.NUM": [
+60.138681
+],
+"expert.DESC.DESC": [
+56.938776
+],
+"expert.DESC.ENTY": [
+15.556487
+],
+"expert.DESC.HUM": [
+50.083764
+],
+"expert.DESC.LOC": [
+42.857143
+],
+"expert.DESC.NUM": [
+54.522469
+],
+"expert.ENTY.DESC": [
+24.387755
+],
+"expert.ENTY.ENTY": [
+37.459852
+],
+"expert.ENTY.HUM": [
+60.423877
+],
+"expert.ENTY.LOC": [
+40.204623
+],
+"expert.ENTY.NUM": [
+55.565771
+],
+"expert.HUM.DESC": [
+35.510204
+],
+"expert.HUM.ENTY": [
+24.608993
+],
+"expert.HUM.HUM": [
+78.205554
+],
+"expert.HUM.LOC": [
+42.989769
+],
+"expert.HUM.NUM": [
+54.848102
+],
+"expert.LOC.DESC": [
+30.918367
+],
+"expert.LOC.ENTY": [
+23.641949
+],
+"expert.LOC.HUM": [
+63.455186
+],
+"expert.LOC.LOC": [
+56.580776
+],
+"expert.LOC.NUM": [
+58.205315
+],
+"expert.NUM.DESC": [
+30.612245
+],
+"expert.NUM.ENTY": [
+30.128474
+],
+"expert.NUM.HUM": [
+63.401451
+],
+"expert.NUM.LOC": [
+47.044335
+],
+"expert.NUM.NUM": [
+65.208341
+],
+"expert.own": [
+9.522429,
+8.206126,
+10.853951
+],
+"expert.other": [
+-6.907917,
+-7.960545,
+-5.858659
+],
+"expert.gain.DESC": [
+14.081633,
+10.231569,
+17.931413
+],
+"expert.gain.ENTY": [
+13.514174,
+10.583713,
+16.403729
+],
+"expert.gain.HUM": [
+8.138543,
+5.79472,
+10.565267
+],
+"expert.gain.LOC": [
+6.808134,
+3.888601,
+9.844577
+],
+"expert.gain.NUM": [
+5.06966,
+2.504103,
+7.6393
 ]
 }

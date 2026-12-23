@@ -119,17 +119,6 @@ def test_the_share_of_the_lead_from_saved_outcomes():
     assert abs(100 * never.mean() / lead.mean() - F["s4.over_past.share"][0]) < .01 and (never > 0).sum() == 10 == F["s4.over_past.ahead"][0]
     for s, share in (("s1", 30), ("s2", 40), ("s8", 20)): S = np.load(G / f"{s}.npz"); n = list(S["names"]); X = S["X"][:, -1].astype(float).mean((0, 2)); w, r, p = (X[n.index(k)] for k in ("One winner", "Version routing", "Past winners")); assert round(100 * (r - p) / (r - w)) == round(F[f"{s}.never_share"][0]) == share
 
-def test_specialists_that_never_won_by_a_plain_loop():
-    D, out = questions()["trec"], []
-    for g in pools(65):
-        if g["task"] != "trec": continue
-        Y, kind = g["Y"], [D[i]["answer"].split(":")[0] for i in g["panel"]["ids"]]; r = np.random.default_rng(20261222); orders = [list(dict.fromkeys(v for j in r.permutation(len(g["lists"])) for v in g["lists"][j])) for _ in range(100)]
-        for h in (0, 1):
-            f = range(h, 600, 2); mean = Y[h::2].mean(0); spec = []
-            for t in ("DESC", "ENTY", "HUM", "LOC", "NUM"): u = [i for i in f if kind[i] == t]; score = (Y[u].sum(0) + 10 * mean) / (len(u) + 10); spec.append(max(range(Y.shape[1]), key=lambda v: (round(score[v], 12), -v)))
-            for c in orders: p = set(past(Y[h::2], c)); out.append(sum(v not in p for v in spec) / 5)
-    assert len(out) == 1400 and abs(100 * np.mean(out) - F["special.never"][0]) < 1e-3
-
 def test_the_short_searches():
     S = np.load(G / "s9.npz"); L = list(short_searches()); assert len(L) == 216 == F["s9.searches"][0] and {(s["task"], s["solver"]) for s in L} == {(t, m) for t in set(S["task"].tolist()) for m in set(S["solver"].tolist())} and len(set(S["task"].tolist())) == 3 == len(set(S["solver"].tolist()))
     assert abs(np.mean([s["Y"].shape[1] for s in L]) - F["s9.versions"][0]) < 1e-4 and max(s["Y"].shape[1] for s in L) <= 8 and all(s["Y"].shape[0] == 240 for s in L)

@@ -5,7 +5,7 @@
 2. How far the words of a question say which version is right: correlation of predicted and true differences between versions on the test half, penalty 1.
 3. In which pools one winner is strong on every common type, and where the accuracy of routing stops growing.
 4. Length of the winner on the new solvers, and how the right answers that the strict grader refuses are written.
-5. How many of the versions that are best on one common type never held the best score as their pool grew.
+5. How far the best discarded version for a common type is ahead of the winner on it, how often it never held the best score, and how much routing uses versions that no run had shipped.
 """
 import collections, sys
 from pathlib import Path
@@ -56,14 +56,28 @@ def new_solvers():
         if not re.fullmatch(r"####\s*-?[\d,]*\.?\d+", last): kinds["none" if "####" not in rows[v][i]["text"] else "words"] += 1
     put("marker.refused", sum(kinds.values())); put("marker.none", kinds["none"]); put("marker.words", kinds["words"])
 
-def specialists():
-    D, out = questions()["trec"], []
+def experts():
+    """Among the versions that one winner discards, the best one for each common type: chosen on one half of the questions, scored on the other, then swapped.
+    Also the versions that no run had shipped, and how many questions routing sends to them."""
+    D, rows, never, share, count = questions()["trec"], [], [], [], np.zeros(2, int)
     for g in pools(65):
+        Y, N, rng = g["Y"], g["Y"].shape[1], np.random.default_rng(20261222); X, _ = vectors(g["panel"]["tokens"]); seqs = [np.array(list(dict.fromkeys(v for j in rng.permutation(len(g["lists"])) for v in g["lists"][j]))) for _ in range(100)]
+        assert None not in g["shipped"]; left = ~np.isin(np.arange(N), g["shipped"]); count += (~left).sum(), left.sum()
+        for f, h in HALVES: r = Router(Panel(X[f], X[h]), Y[f]); share.append(np.mean([left[r.route(q)].mean() for q in seqs]))
         if g["task"] != "trec": continue
-        Y, lab, rng = g["Y"], np.array([D[i]["answer"].split(":")[0] for i in g["panel"]["ids"]]), np.random.default_rng(20261222); seqs = [np.array(list(dict.fromkeys(v for j in rng.permutation(len(g["lists"])) for v in g["lists"][j]))) for _ in range(100)]
-        for f, _ in HALVES: C, mu, n = Y[f], Y[f].mean(0), Y[f].sum(0); S = [int(best((C[lab[f] == t].sum(0) + 10 * mu) / ((lab[f] == t).sum() + 10))) for t in COMMON]; out.append(np.mean([~np.isin(S, q[n[q] >= np.maximum.accumulate(n[q])]) for q in seqs]))
-    assert len(out) == 14; put("special.never", 100 * np.mean(out))
+        lab, P = np.array([D[i]["answer"].split(":")[0] for i in g["panel"]["ids"]]), np.zeros((6, 600))      # right answers of the winner, then of the five experts
+        for f, h in HALVES:
+            C, mu, n = Y[f], Y[f].mean(0), Y[f].sum(0); w, S = int(best(mu)), []
+            for t in COMMON: a = (C[lab[f] == t].sum(0) + 10 * mu) / ((lab[f] == t).sum() + 10); a[w] = -1; S.append(int(best(a)))
+            P[0, h], P[1:, h] = Y[h][:, w], Y[h][:, S].T; never.append(np.mean([~np.isin(S, q[n[q] >= np.maximum.accumulate(n[q])]) for q in seqs]))
+        rows.append((P, np.stack([lab == t for t in COMMON]), tag(json.dumps(g["panel"]["ids"]))))
+    assert len(share) == 22 and len(rows) == 7; put("shipped.versions", count[0]); put("shipped.discarded", count[1]); put("shipped.routed", 100 * np.mean(share)); put("expert.never", 100 * np.mean(never))
+    A = 100 * np.mean([P @ T.T / T.sum(1) for P, T, _ in rows], 0); put("expert.overall", 100 * np.mean([(P[1:] - P[0]).mean() for P, *_ in rows]))
+    for u, name in enumerate(("winner",) + COMMON): [put(f"expert.{name}.{t}", A[u, j]) for j, t in enumerate(COMMON)]
+    rng = np.random.default_rng(1); W = {s: rng.multinomial(600, np.full(600, 1 / 600), size=10000).astype(float) for s in sorted({s for *_, s in rows})}       # pools on the same questions share the draw
+    G = 100 * np.mean([np.stack([W[s] @ ((P[1:] - P[0]) * m).T / (W[s] @ m)[:, None] for m in T.astype(float)], 2) for P, T, s in rows], 0); own = np.eye(5, dtype=bool); M = A[1:] - A[0]
+    put("expert.own", M[own].mean(), G[:, own].mean(1)); put("expert.other", M[~own].mean(), G[:, ~own].mean(1)); [put(f"expert.gain.{t}", M[j, j], G[:, j, j]) for j, t in enumerate(COMMON)]
 
 if __name__ == "__main__":
-    edits_by_type(); words_and_growth(); new_solvers(); specialists(); json.dump(K, open(OUT / "explain.json", "w"), indent=0)
+    edits_by_type(); words_and_growth(); new_solvers(); experts(); json.dump(K, open(OUT / "explain.json", "w"), indent=0)
     for k, v in K.items(): print(k, *(f"{x:.3f}" for x in v))
