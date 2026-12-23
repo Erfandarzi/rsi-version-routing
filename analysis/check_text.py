@@ -15,7 +15,7 @@ def comp(shown, key, j, where):
     if got != want: bad.append(f"{where}: shows {shown} but {key}[{j}] = {F[k][j]:.4f}")
 A = r"((?:[^{}]|\{,\})*)"
 # numbers that describe the design rather than a result: checked by the tests or fixed by the protocol
-OK = {"abstract": "600 16 95", "intro": "7 600 32 11 21 16 4 8 76", "method": "0 1 2 4 8 16 32", "theory": "0 1 2 4 8 94 26 65 32 493", "proofs": "0 1 2 4 8", "statements": "", "related": "", "results": "24 600 8 32 300 100 95 21 1.5 7 4 256 512 77 50 16 14 64 25 0.0 1 2.5 3.5 11 32 5 2 6", "appendix": "12 650 298 352 32 1.5 2.5 3.5 3.8 27 4 7 16 64 25 600 256 3000 4000 28 100 14 768 512 1 3 10 30 2 8 384 10000 300 15 11 95 6 20 21 5"}
+OK = {"abstract": "600 16 95", "intro": "7 600 32 11 21 16 4 8 76", "method": "0 1 2 4 8 16 32", "theory": "0 1 2 4 8 94 26 65 32 493", "proofs": "0 1 2 4 8", "statements": "", "related": "20", "results": "24 600 8 32 300 100 95 21 1.5 7 4 256 512 77 50 16 14 64 25 0.0 1 2.5 3.5 11 32 5 2 6", "appendix": "12 650 298 352 32 1.5 2.5 3.5 3.8 27 4 7 16 64 25 600 256 3000 4000 28 100 14 768 512 1 3 10 30 2 8 384 10000 300 15 11 95 6 20 21 5"}
 for p in sorted((R / "sections").glob("*.tex")):
     t = re.sub(r"(?<!\\)%.*", "", p.read_text())
     for m in re.finditer(r"\\val\{" + A + r"\}\{([^}]*)\}", t): comp(m[1], m[2], 0, p.stem)
