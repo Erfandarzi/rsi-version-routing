@@ -1,14 +1,15 @@
 """Figures 2 and 3 and the appendix figure, from generated/facts.json."""
-import json
+import json, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
 import matplotlib as mpl; mpl.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.ticker, numpy as np
 from matplotlib import font_manager as fm
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 R = Path(__file__).resolve().parents[1]; F = json.load(open(R / "generated/facts.json")); P = json.load(open(R / "generated/pools.json")); O = R / "figures"
-for n in ("Arial.ttf", "Arial Bold.ttf", "Arial Italic.ttf"): fm.fontManager.addfont(f"/System/Library/Fonts/Supplemental/{n}")
-TEAL, GREY, INK, ORANGE, PALE = "#0F766E", "#6B7280", "#1F2933", "#D97B29", "#A9B0BA"
-mpl.rcParams.update({"font.family": "Arial", "font.size": 7.6, "axes.titlesize": 8.4, "axes.labelsize": 7.6, "xtick.labelsize": 7.2, "ytick.labelsize": 7.2, "axes.edgecolor": GREY, "axes.labelcolor": INK, "xtick.color": GREY, "ytick.color": GREY, "xtick.labelcolor": INK, "ytick.labelcolor": INK, "axes.linewidth": .7, "xtick.major.width": .7, "ytick.major.width": .7, "xtick.major.size": 2.6, "ytick.major.size": 2.6, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "axes.titlelocation": "left", "axes.titleweight": "bold", "axes.titlepad": 7, "text.color": INK})
+from draw import F as LATO, GREY, INK, ORANGE, TEAL, MID as PALE
+for n in ("Regular", "Bold", "Italic"): fm.fontManager.addfont(str(LATO / f"Lato-{n}.ttf"))
+mpl.rcParams.update({"font.family": "Lato", "font.size": 7.6, "axes.titlesize": 8.4, "axes.labelsize": 7.6, "xtick.labelsize": 7.2, "ytick.labelsize": 7.2, "axes.edgecolor": GREY, "axes.labelcolor": INK, "xtick.color": GREY, "ytick.color": GREY, "xtick.labelcolor": INK, "ytick.labelcolor": INK, "axes.linewidth": .7, "xtick.major.width": .7, "ytick.major.width": .7, "xtick.major.size": 2.6, "ytick.major.size": 2.6, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "axes.titlelocation": "left", "axes.titleweight": "bold", "axes.titlepad": 7, "text.color": INK})
 g = lambda k: F[k][0]
 def save(f, n): f.savefig(O / f"{n}.pdf"); f.savefig(O / f"{n}.png", dpi=300); plt.close(f); print(n)
 def panel(ax, xs, labels, win, rou, lo, hi, best, title, gap, dotted):
@@ -40,16 +41,16 @@ ax = A[2]; I = [i for i in range(len(P)) if f"pool.{i}.types" in F]; x, y = [g(f
 ax.scatter(x, y, s=30, color=TEAL, edgecolor="white", lw=.7, zorder=3); j = [n for n, i in enumerate(I) if "3.5" in P[i]["solver"]][0]; ax.annotate("Qwen3.5 4B", (x[j], y[j]), (5.0, -1.3), va="center", fontsize=7.2, color=INK, arrowprops=dict(arrowstyle="-", color=GREY, lw=.6, shrinkB=3)); ax.set_xlim(0, 19); ax.set_ylim(-2.6, 19); ax.set_xticks([0, 5, 10, 15]); ax.set_yticks([0, 5, 10, 15]); ax.set_xlabel("Gain from the true type (points)"); ax.set_ylabel("Lead of routing (points)"); ax.set_title("c  Seven TREC pools")
 fig.subplots_adjust(left=.062, right=.992, top=.885, bottom=.185, wspace=.52); save(fig, "fig_why")
 # the two theorems in the pools
-fig, A = plt.subplots(1, 2, figsize=(3.25, 1.72), width_ratios=(1, 1.12)); ax = A[0]; k = [2, 4, 8]; m = [F[f"match.{i}"] for i in k]; top = g("s4.mean_size")
+fig, A = plt.subplots(1, 2, figsize=(3.25, 2.28), width_ratios=(1, 1.12)); ax = A[0]; k = [2, 4, 8]; m = [F[f"match.{i}"] for i in k]; top = g("s4.mean_size")
 ax.plot([1.6, 24], [1.6, 24], color=PALE, lw=1, ls=(0, (3, 2)), zorder=1); ax.errorbar(k, [v[0] for v in m], yerr=[[v[0] - v[1] for v in m], [v[2] - v[0] for v in m]], color=GREY, marker="s", ms=4.4, mec="white", mew=.6, lw=1.5, elinewidth=.9, zorder=3)
-ax.plot([8, 16], [m[-1][0], top], color=GREY, lw=1.5, ls=(0, (1, 1.2)), zorder=2); ax.annotate("", (16, 330), (16, top * .93), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.5, mutation_scale=8, shrinkA=0, shrinkB=0), zorder=3); ax.text(13.2, 205, "more than\nthe pool", ha="right", va="center", fontsize=6.9, color=INK, linespacing=1.05); ax.text(12.4, 7.6, "same number", fontsize=6.6, color="#8A93A0", ha="center", rotation=22, va="center")
+ax.plot([8, 16], [m[-1][0], top], color=GREY, lw=1.5, ls=(0, (1, 1.2)), zorder=2); ax.annotate("", (16, 330), (16, top * .93), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.5, mutation_scale=8, shrinkA=0, shrinkB=0), zorder=3); ax.text(13.2, 205, "more than\nthe pool", ha="right", va="center", fontsize=6.9, color=INK, linespacing=1.05); ax.text(12.0, 7.4, "same number", fontsize=6.8, color="#8A93A0", ha="center", rotation=29, va="center")
 ax.set_xscale("log", base=2); ax.set_yscale("log", base=2); ax.set_xlim(1.6, 21); ax.set_ylim(1.5, 340); ax.set_xticks([2, 4, 8, 16], ["2", "4", "8", "16"]); ax.set_yticks([2, 8, 32, 128], ["2", "8", "32", "128"]); ax.minorticks_off(); ax.set_xlabel("Versions routed"); ax.set_ylabel("Versions one winner needs", labelpad=2); ax.set_title("a  Matching routing", fontsize=7.8, pad=5)
 ax = A[1]; K = [2, 4, 8, 16, 32, 64, "all"]; C = {25: "#BFDAD6", 50: "#93C3BC", 100: "#5FA59C", 200: "#2F8A80", 300: TEAL}
 for c, col in C.items(): y = [g(f"few.{c}.{i}") for i in K]; ax.plot(range(7), y, color=col, lw=1.5, marker="o", ms=3.2, mec="white", mew=.4, clip_on=False, zorder=3); ax.text(6.3, y[-1] + (.12 if c == 50 else -.14 if c == 25 else 0), str(c), color=col if c > 50 else "#6FA9A1", fontsize=6.9, va="center", fontweight="bold")
-ax.text(7.75, 6.62, "checks", color=TEAL, fontsize=6.9, va="center", ha="right", fontweight="bold"); ax.set_xticks(range(7), K); ax.set_xlim(0, 6); ax.set_ylim(0, 6.6); ax.set_yticks([0, 2, 4, 6]); ax.set_xlabel("Versions kept"); ax.set_ylabel("Lead of routing (points)", labelpad=2); ax.set_title("b  Lead by checks", fontsize=7.8, pad=5)
-fig.subplots_adjust(left=.138, right=.902, top=.875, bottom=.215, wspace=.46); save(fig, "fig_theory")
+ax.text(7.75, 6.45, "checks", color=TEAL, fontsize=6.9, va="center", ha="right", fontweight="bold"); ax.set_xticks(range(7), K); ax.set_xlim(0, 6); ax.set_ylim(0, 6.6); ax.set_yticks([0, 2, 4, 6]); ax.set_xlabel("Versions kept"); ax.set_ylabel("Lead of routing (points)", labelpad=2); ax.set_title("b  Lead by checks", fontsize=7.8, pad=5)
+fig.subplots_adjust(left=.138, right=.902, top=.906, bottom=.162, wspace=.46); save(fig, "fig_theory")
 # every pool: the 11 large ones in the text, the four small ones in the appendix
-import sys; sys.path.insert(0, str(Path(__file__).parent)); from tables import SOL, SET, rows
+from tables import SOL, SET, rows
 Z = json.load(open(R / "generated/s4.json")); N4 = np.load(R / "generated/s4.npz"); SHOW = {1, 2, 4, 8, 16, 32, 64, 128, 256}
 def small(ax, i):
     ks = Z[i]["ks"]; j = [n for n, k in enumerate(ks) if k in SHOW or k == ks[-1]]; Y = 100 * N4[f"A{i}"].mean(2)[j]; x = np.log2([ks[n] for n in j]); ax.fill_between(x, Y[:, 0], Y[:, 1], color=TEAL, alpha=.14, lw=0); ax.plot(x, Y[:, 0], color=GREY, lw=1.4, marker="s", ms=2.8, mec="white", mew=.4, clip_on=False); ax.plot(x, Y[:, 1], color=TEAL, lw=1.4, marker="o", ms=3.1, mec="white", mew=.4, clip_on=False)

@@ -5,12 +5,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 from data import *; from policies import *
 import pandas as pd
 emb = embeddings(); DEPTHS = (1, 2, 4, 8, 12, 99); X, ODD, rows, lam = [], [], [], []
-NAMES = ["One winner", "Version routing", "Fixed penalty", "Nearest neighbors", "Regions", "Version routing, embeddings", "Nearest neighbors, embeddings", "Regions, embeddings", "Original", "Best single version", "Any version", "Shifted"]
+NAMES = ["One winner", "Version routing", "Fixed penalty", "Nearest neighbors", "Regions", "Version routing, embeddings", "Nearest neighbors, embeddings", "Regions, embeddings", "Original", "Best single version", "Any version", "Shifted", "First word", "Ten neighbors"]
 for r in searches():
-    E = lambda q: np.array([emb[x] for x in q]); V, G = r["V"], r["G"]; w, e = Router(Panel(*vectors(r["vq"], r["gq"])), V), Router(Panel(E(r["vq"]), E(r["gq"])), V); H, L = [], []
+    E = lambda q: np.array([emb[x] for x in q]); V, G = r["V"], r["G"]; w, e = Router(Panel(*vectors(r["vq"], r["gq"]), opening(r["vq"], r["gq"])), V), Router(Panel(E(r["vq"]), E(r["gq"])), V); H, L = [], []
     for d in DEPTHS:
         c = np.arange(min(d, V.shape[1])); ch = [w.winner(c), w.route(c), w.fixed(c), w.neighbors(c), w.regions(c), e.route(c), e.neighbors(c), e.regions(c), np.zeros(600, int), np.full(600, G[:, c].sum(0).argmax()), G[:, c].argmax(1)]
-        ch.append(np.roll(ch[1], 1)); H.append([hits(G, x) for x in ch]); L.append(LAMBDAS[w.penalty(c)])
+        ch += [np.roll(ch[1], 1), w.lookup(c), w.ten(c)]; H.append([hits(G, x) for x in ch]); L.append(LAMBDAS[w.penalty(c)])
     X.append(H); lam.append(L); c = np.arange(V.shape[1]); ODD.append([G[1::2, G[::2].sum(0).argmax()], hits(G, w.winner(c))[1::2], hits(G, w.route(c))[1::2], hits(G, w.fixed(c))[1::2]])
     rows.append(dict(run=r["run"], task=r["task"], init=r["init"], seed=r["seed"], versions=len(c), **{f"calls{d}": r["calls"][min(d, len(c)) - 1] for d in DEPTHS}))
 X, R = np.array(X), pd.DataFrame(rows); np.savez_compressed(OUT / "s1.npz", X=X.astype(np.int8), ODD=np.array(ODD).astype(np.int8), names=NAMES, depths=DEPTHS, lam=np.array(lam)); R.to_csv(OUT / "s1_runs.csv", index=False)

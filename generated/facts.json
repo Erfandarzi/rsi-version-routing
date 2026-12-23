@@ -40,6 +40,12 @@
 "s1.shifted.1": [
 63.246033
 ],
+"s1.first_word.1": [
+63.246033
+],
+"s1.ten_neighbors.1": [
+63.246033
+],
 "s1.calls.1": [
 5376.0
 ],
@@ -83,6 +89,12 @@
 ],
 "s1.shifted.2": [
 66.547623
+],
+"s1.first_word.2": [
+67.349205
+],
+"s1.ten_neighbors.2": [
+67.365082
 ],
 "s1.calls.2": [
 11016.0
@@ -178,6 +190,22 @@
 -1.1904761625187736,
 0.24623021653720023
 ],
+"s1.first_word.4": [
+67.976189
+],
+"s1.first_word.lead.4": [
+-0.555556,
+-1.5555555139269148,
+0.2619047508353279
+],
+"s1.ten_neighbors.4": [
+68.507935
+],
+"s1.ten_neighbors.lead.4": [
+-0.02381,
+-0.7619046945657049,
+0.7222221850284508
+],
 "s1.calls.4": [
 22101.0
 ],
@@ -272,6 +300,22 @@
 -1.9761904780886004,
 0.031746041260304905
 ],
+"s1.first_word.8": [
+68.793648
+],
+"s1.first_word.lead.8": [
+0.253968,
+-0.500000021766339,
+1.0079365388268515
+],
+"s1.ten_neighbors.8": [
+69.214287
+],
+"s1.ten_neighbors.lead.8": [
+0.674603,
+-0.3015872574633076,
+1.6825395922398283
+],
 "s1.calls.8": [
 44352.0
 ],
@@ -315,6 +359,12 @@
 ],
 "s1.shifted.12": [
 68.126984
+],
+"s1.first_word.12": [
+68.896828
+],
+"s1.ten_neighbors.12": [
+69.849205
 ],
 "s1.calls.12": [
 66570.0
@@ -410,6 +460,22 @@
 -0.9206349631150563,
 1.142857103191671
 ],
+"s1.first_word.all": [
+68.84127
+],
+"s1.first_word.lead.all": [
+0.587302,
+-0.19047616815992766,
+1.365079312292593
+],
+"s1.ten_neighbors.all": [
+70.015877
+],
+"s1.ten_neighbors.lead.all": [
+1.761905,
+0.7698412761801765,
+2.8333331524616194
+],
 "s1.calls.all": [
 77700.0
 ],
@@ -467,6 +533,16 @@
 1.079365,
 -0.00793648912083535,
 2.1984126681373235
+],
+"s1.first_word.growth": [
+0.333333,
+-0.44444432357947034,
+1.1031745585479908
+],
+"s1.ten_neighbors.growth": [
+1.087302,
+0.16646818174492764,
+2.0476189865952446
 ],
 "s1.task.banking77.lead": [
 2.1,
@@ -677,6 +753,12 @@
 "s2.vote.1": [
 56.445312
 ],
+"s2.first_word.1": [
+56.445312
+],
+"s2.ten_neighbors.1": [
+56.445312
+],
 "s2.one_winner.2": [
 61.26302
 ],
@@ -720,6 +802,12 @@
 ],
 "s2.vote.2": [
 61.425781
+],
+"s2.first_word.2": [
+60.48177
+],
+"s2.ten_neighbors.2": [
+61.067707
 ],
 "s2.one_winner.4": [
 61.295574
@@ -820,6 +908,22 @@
 -0.4231770932674408,
 1.5299478769302368
 ],
+"s2.first_word.4": [
+60.221355
+],
+"s2.first_word.lead.4": [
+-1.074219,
+-1.85546875,
+-0.29296875
+],
+"s2.ten_neighbors.4": [
+61.881512
+],
+"s2.ten_neighbors.lead.4": [
+0.585938,
+-0.4557291567325592,
+1.6276041269302368
+],
 "s2.one_winner.8": [
 61.458332
 ],
@@ -919,6 +1023,22 @@
 -0.29296875,
 2.0833332538604736
 ],
+"s2.first_word.8": [
+60.123699
+],
+"s2.first_word.lead.8": [
+-1.334635,
+-2.1484375,
+-0.5208333134651184
+],
+"s2.ten_neighbors.8": [
+62.207031
+],
+"s2.ten_neighbors.lead.8": [
+0.748698,
+-0.4557291567325592,
+1.953125
+],
 "s2.one_winner.12": [
 61.946613
 ],
@@ -962,6 +1082,12 @@
 ],
 "s2.vote.12": [
 63.28125
+],
+"s2.first_word.12": [
+61.197918
+],
+"s2.ten_neighbors.12": [
+63.216145
 ],
 "s2.one_winner.all": [
 61.914062
@@ -1062,6 +1188,22 @@
 1.66015625,
 4.069010257720947
 ],
+"s2.first_word.all": [
+62.17448
+],
+"s2.first_word.lead.all": [
+0.260417,
+-0.8138020634651184,
+1.3671875
+],
+"s2.ten_neighbors.all": [
+64.48568
+],
+"s2.ten_neighbors.lead.all": [
+2.571615,
+1.3997396230697632,
+3.7434895038604736
+],
 "s2.one_winner.tokens": [
 4516140.0
 ],
@@ -1160,6 +1302,22 @@
 1.985677,
 0.7486979365348816,
 3.22265625
+],
+"s2.first_word.tokens": [
+4850891.0
+],
+"s2.first_word.growth": [
+1.595052,
+0.5208333134651184,
+2.7018229961395264
+],
+"s2.ten_neighbors.tokens": [
+3827434.0
+],
+"s2.ten_neighbors.growth": [
+1.822917,
+0.68359375,
+2.9296875
 ],
 "s2.class.lead": [
 4.150391,
@@ -5787,6 +5945,140 @@
 ],
 "pool.14.lead.shifted": [
 -3.333333
+],
+"s6.first_word.8": [
+49.772728
+],
+"s6.first_word.32": [
+53.907578
+],
+"s6.first_word.all": [
+56.350002
+],
+"s6.first_word.lead.all": [
+3.051515,
+2.165151357650757,
+3.9257959842681878
+],
+"s6.first_word.behind": [
+2.937879,
+2.0272348284721375,
+3.869696867465973
+],
+"s6.first_word.pos": [
+8.0
+],
+"pool.0.lead.first_word": [
+2.666667
+],
+"pool.1.lead.first_word": [
+0.833333
+],
+"pool.2.lead.first_word": [
+-2.866667
+],
+"pool.3.lead.first_word": [
+-2.0
+],
+"pool.4.lead.first_word": [
+0.133333
+],
+"pool.5.lead.first_word": [
+7.833333
+],
+"pool.6.lead.first_word": [
+6.833333
+],
+"pool.7.lead.first_word": [
+1.666667
+],
+"pool.8.lead.first_word": [
+0.5
+],
+"pool.9.lead.first_word": [
+8.566667
+],
+"pool.10.lead.first_word": [
+-0.55
+],
+"pool.11.lead.first_word": [
+5.0
+],
+"pool.12.lead.first_word": [
+4.166667
+],
+"pool.13.lead.first_word": [
+-0.55
+],
+"pool.14.lead.first_word": [
+-0.75
+],
+"s6.ten_neighbors.8": [
+50.093937
+],
+"s6.ten_neighbors.32": [
+54.771214
+],
+"s6.ten_neighbors.all": [
+57.53788
+],
+"s6.ten_neighbors.lead.all": [
+4.239394,
+3.1666286408901216,
+5.297007763385772
+],
+"s6.ten_neighbors.behind": [
+1.75,
+0.7833333611488342,
+2.7257954657077783
+],
+"s6.ten_neighbors.pos": [
+9.0
+],
+"pool.0.lead.ten_neighbors": [
+7.383333
+],
+"pool.1.lead.ten_neighbors": [
+3.5
+],
+"pool.2.lead.ten_neighbors": [
+3.733333
+],
+"pool.3.lead.ten_neighbors": [
+0.366667
+],
+"pool.4.lead.ten_neighbors": [
+-0.45
+],
+"pool.5.lead.ten_neighbors": [
+10.75
+],
+"pool.6.lead.ten_neighbors": [
+6.833333
+],
+"pool.7.lead.ten_neighbors": [
+4.666667
+],
+"pool.8.lead.ten_neighbors": [
+1.55
+],
+"pool.9.lead.ten_neighbors": [
+13.1
+],
+"pool.10.lead.ten_neighbors": [
+1.333333
+],
+"pool.11.lead.ten_neighbors": [
+3.1
+],
+"pool.12.lead.ten_neighbors": [
+3.166667
+],
+"pool.13.lead.ten_neighbors": [
+0.966667
+],
+"pool.14.lead.ten_neighbors": [
+-3.25
 ],
 "s4.all.original.lead": [
 -18.202879,

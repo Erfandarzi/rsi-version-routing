@@ -1,8 +1,8 @@
 """Loaders for the four studies. Raw logs only; nothing is written."""
-import collections, hashlib, json, re, tarfile
+import collections, hashlib, json, os, re, tarfile
 from pathlib import Path
 import numpy as np
-ROOT = Path("/Users/erfandarzi/Desktop/Projects/rsi"); SUP = ROOT / "price-of-a-point/data/hu_tang/winners_curse_supplement"
+ROOT = Path(os.environ.get("RSI_RECORDS", Path(__file__).resolve().parents[3] / "rsi")); SUP = ROOT / "price-of-a-point/data/hu_tang/winners_curse_supplement"
 PK = ROOT / "g300-evidence/2026-12-22-scaling/scaling-study/price-of-a-point"; RAW = PK / "data/private/route-transfer-v1"; OUT = Path(__file__).resolve().parents[1] / "generated"
 TASKS = ("banking77", "trec", "gsm8k"); bits = lambda b: (np.frombuffer(b.encode(), np.uint8) - 48).astype(float); tag = lambda s: hashlib.sha256(s.encode()).hexdigest()[:12]
 def questions(): return {t: {q["id"]: q for q in map(json.loads, open(SUP / f"data/{t}.jsonl"))} for t in TASKS}

@@ -6,7 +6,7 @@
 \definecolor{route}{HTML}{0F766E}\definecolor{mist}{HTML}{E9F3F1}
 \usepackage{hyperref}
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
-\usepackage{icml2027}
+\ifdefined\publiccopy\usepackage[preprint]{icml2027}\else\usepackage{icml2027}\fi   % the public copy says "Preprint", the submission "Under review"
 \usepackage{amsmath,amssymb,mathtools,amsthm}
 \usepackage[capitalize,noabbrev]{cleveref}
 \hypersetup{pdftitle={Scaling Recursive Self-Improvement with Version Routing},colorlinks=true,linkcolor=route,citecolor=route,urlcolor=route}

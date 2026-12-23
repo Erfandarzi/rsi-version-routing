@@ -11,6 +11,7 @@ KS, SMOOTH, CLUSTERS = (1, 3, 10, 30, 100, 256), (0, 10), (1, 2, 4, 8, 16)
 words = lambda q: re.findall(r"\w+", q.lower())
 best = lambda S: np.round(S, 12).argmax(-1)
 hits = lambda Y, c: Y[np.arange(len(Y)), c]
+opening = lambda *sets: [np.array([((words(q) if isinstance(q, str) else list(q)) or [""])[0] for q in s]) for s in sets]      # first word of every question
 
 def vectors(train, test=()):
     """Unit word-count vectors. Inputs are strings or lists of word ids."""
@@ -29,8 +30,8 @@ fit = lambda Y, S: Y.mean(0) + S @ (Y - Y.mean(0))
 near = lambda Y, O, k, s: (Y[O[:, :k]].sum(1) + s * Y.mean(0)) / (min(k, len(Y)) + s)
 
 class Panel:
-    def __init__(p, A, B):
-        f = np.arange(len(A)) % 5; p.A, p.B, p.S, p.O, p.km = A, B, smoothers(A, B), order(A, B), None
+    def __init__(p, A, B, first=None):
+        f = np.arange(len(A)) % 5; p.A, p.B, p.S, p.O, p.km, p.first = A, B, smoothers(A, B), order(A, B), None, first
         p.cv = [(f != i, f == i, smoothers(A[f != i], A[f == i]), order(A[f != i], A[f == i])) for i in range(5)]
 
 class Router:
@@ -42,6 +43,10 @@ class Router:
     def winner(r, c): return r.use(c, -1)
     def route(r, c): return r.use(c, r.penalty(c))
     def fixed(r, c): return r.use(c, 0)
+    def lookup(r, c):
+        """The simplest router: the best version for the first word of the question, with ten pseudo-checks at the mean. An unseen word gets the winner."""
+        a, b = r.p.first; Y = r.Y[:, c]; mu = Y.mean(0); pick = {g: best((Y[a == g].sum(0) + 10 * mu) / ((a == g).sum() + 10)) for g in set(b.tolist())}; return c[[pick[g] for g in b.tolist()]]
+    def ten(r, c): return c[best(near(r.Y[:, c], r.p.O, 10, 10))]          # ten neighbors, fixed in advance
     def neighbors(r, c):
         Y = r.Y[:, c]; score = {(i, j): sum(hits(Y[va], best(near(Y[tr], O, k, s))).sum() for tr, va, _, O in r.p.cv) for i, k in enumerate(KS) for j, s in enumerate(SMOOTH)}
         i, j = max(score, key=lambda t: (score[t], t)); return c[best(near(Y, r.p.O, KS[i], SMOOTH[j]))]
