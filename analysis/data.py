@@ -1,12 +1,13 @@
-"""Loaders for the four studies. Raw logs only; nothing is written."""
+"""Loaders for all studies. Raw logs only; nothing is written."""
 import collections, hashlib, json, os, re, tarfile
 from pathlib import Path
 import numpy as np
 ROOT = Path(os.environ.get("RSI_RECORDS", Path(__file__).resolve().parents[3] / "rsi")); SUP = ROOT / "price-of-a-point/data/hu_tang/winners_curse_supplement"
 PK = ROOT / "g300-evidence/2026-12-22-scaling/scaling-study/price-of-a-point"; RAW = PK / "data/private/route-transfer-v1"; OUT = Path(__file__).resolve().parents[1] / "generated"
+EVE = ROOT / "g300-evidence/2026-12-22-evening"; RAW2 = EVE / "study/price-of-a-point/data/private/rescue-versions-v1"; SHORT = EVE / "site/records/price-of-a-point/results/explore_scaling_rescue_external_inputs.jsonl"
 TASKS = ("banking77", "trec", "gsm8k"); bits = lambda b: (np.frombuffer(b.encode(), np.uint8) - 48).astype(float); tag = lambda s: hashlib.sha256(s.encode()).hexdigest()[:12]
 def questions(): return {t: {q["id"]: q for q in map(json.loads, open(SUP / f"data/{t}.jsonl"))} for t in TASKS}
-def embeddings(): Z = np.load(OUT / "embeddings.npz"); return dict(zip(Z["q"].tolist(), Z["e"].astype(float)))
+def embeddings(): return {q: e for f in ("embeddings.npz", "embeddings2.npz") for Z in [np.load(OUT / f)] for q, e in zip(Z["q"].tolist(), Z["e"].astype(float))}
 
 def searches():
     """Study 1: complete public GEPA searches, every version scored on 256 validation and 600 test questions."""
@@ -39,17 +40,32 @@ def answer(task, text, labels):
         if squash(l) == first: return l
     pos, _, l = max((t.lower().rfind(l.lower()), len(l), l) for l in labels); return l if pos >= 0 else None
 
+def outputs(path):
+    """The answer files of one H100 job."""
+    with tarfile.open(path) as t: return {m.name: json.load(t.extractfile(m)) for m in t if re.search(r"output/\w+-\d\d\.json$", m.name)}
+def graded(task, files, pan, key):
+    """One solver on one task: the answer of every version to every question, whether it is right, and its tokens."""
+    rows = [files[n] for n in sorted(files) if f"/{task}-" in n]; assert all([r["id"] for r in R] == [q["id"] for q in pan["rows"]] for R in rows); ok = (lambda a, y: a is not None and abs(a - number(y)) < 1e-6) if task == "gsm8k" else (lambda a, y: a == y)
+    ans = [[answer(task, r["text"], pan["labels"]) for r in R] for R in rows]; return dict(ans=ans, Y=np.array([[ok(a, y) for a, y in zip(R, key)] for R in ans]).T.astype(float), tok=np.array([[r["inputs"] + r["outputs"] for r in R] for R in rows]).T, q=[q["question"] for q in pan["rows"]], y=key)
+
 def new_models():
     """Study 2: raw H100 answers, graded here. 256 validation and 512 test questions per task."""
     key = json.load(open(RAW / "key.json")); panel = {**json.load(open(RAW / "labels.json")), **json.load(open(RAW / "math.json"))}; out = {}
     for model in ("qwen", "qwen7"):
         for job in ("labels", "math"):
-            with tarfile.open(RAW / f"{model}-{job}/records.tar.gz") as t: files = {m.name: json.load(t.extractfile(m)) for m in t if re.search(r"output/\w+-\d\d\.json$", m.name)}
-            for task in {re.search(r"output/(\w+)-", n)[1] for n in files}:
-                rows, pan, g = [files[n] for n in sorted(files) if f"/{task}-" in n], panel[task], key[task]; assert all([r["id"] for r in R] == [q["id"] for q in pan["rows"]] for R in rows)
-                ans = [[answer(task, r["text"], pan["labels"]) for r in R] for R in rows]; ok = (lambda a, y: a is not None and abs(a - number(y)) < 1e-6) if task == "gsm8k" else (lambda a, y: a == y)
-                out[task, model] = dict(ans=ans, Y=np.array([[ok(a, y) for a, y in zip(R, g)] for R in ans]).T.astype(float), tok=np.array([[r["inputs"] + r["outputs"] for r in R] for R in rows]).T, q=[q["question"] for q in pan["rows"]], y=g)
+            files = outputs(RAW / f"{model}-{job}/records.tar.gz")
+            for task in {re.search(r"output/(\w+)-", n)[1] for n in files}: out[task, model] = graded(task, files, panel[task], key[task])
     return {(t, m): out[t, m] for t in TASKS for m in ("qwen", "qwen7")}
+
+def second_test():
+    """Study 8: raw H100 answers of the second test, two other searches and three solvers, graded here. 256 validation and 512 test questions per task."""
+    key, panel = (json.load(open(RAW2 / f)) for f in ("key.json", "labels.json")); files = {m: outputs(RAW2 / f"{m}/records.tar.gz") for m in ("qwen", "qwen7", "qwen14")}
+    return {(t, m): graded(t, files[m], panel[t], key[t]) for t in ("banking77", "trec") for m in files}
+
+def short_searches():
+    """Study 9: 216 short searches on three further tasks, kept as word ids and outcomes. 96 checks and 144 test questions; three solvers share each block of questions."""
+    for r in map(json.loads, open(SHORT)):
+        for m, bank in r["models"].items(): yield dict(block=r["cell"], task=r["cell"].rsplit("-", 1)[0], solver=m, tokens=r["tokens"], Y=np.stack([bits(b) for _, _, b in bank], 1))
 
 def loops():
     """Study 3: 682 loops on eight 600-question panels, every kept version scored on all 600."""

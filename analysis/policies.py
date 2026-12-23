@@ -43,6 +43,8 @@ class Router:
     def winner(r, c): return r.use(c, -1)
     def route(r, c): return r.use(c, r.penalty(c))
     def fixed(r, c): return r.use(c, 0)
+    def past(r, c): v = r.Y.sum(0)[c]; return c[v >= np.maximum.accumulate(v)]              # past winners: at least as many correct checks as every earlier version
+    def top(r, c, n): return c[np.sort(np.argsort(-r.Y.sum(0)[c], kind="stable")[:n])]      # the n best scores, in order of arrival
     def lookup(r, c):
         """The simplest router: the best version for the first word of the question, with ten pseudo-checks at the mean. An unseen word gets the winner."""
         a, b = r.p.first; Y = r.Y[:, c]; mu = Y.mean(0); pick = {g: best((Y[a == g].sum(0) + 10 * mu) / ((a == g).sum() + 10)) for g in set(b.tolist())}; return c[[pick[g] for g in b.tolist()]]

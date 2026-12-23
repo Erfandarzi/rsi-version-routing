@@ -5,6 +5,7 @@
 2. How far the words of a question say which version is right: correlation of predicted and true differences between versions on the test half, penalty 1.
 3. In which pools one winner is strong on every common type, and where the accuracy of routing stops growing.
 4. Length of the winner on the new solvers, and how the right answers that the strict grader refuses are written.
+5. How many of the versions that are best on one common type never held the best score as their pool grew.
 """
 import collections, sys
 from pathlib import Path
@@ -55,6 +56,14 @@ def new_solvers():
         if not re.fullmatch(r"####\s*-?[\d,]*\.?\d+", last): kinds["none" if "####" not in rows[v][i]["text"] else "words"] += 1
     put("marker.refused", sum(kinds.values())); put("marker.none", kinds["none"]); put("marker.words", kinds["words"])
 
+def specialists():
+    D, out = questions()["trec"], []
+    for g in pools(65):
+        if g["task"] != "trec": continue
+        Y, lab, rng = g["Y"], np.array([D[i]["answer"].split(":")[0] for i in g["panel"]["ids"]]), np.random.default_rng(20261222); seqs = [np.array(list(dict.fromkeys(v for j in rng.permutation(len(g["lists"])) for v in g["lists"][j]))) for _ in range(100)]
+        for f, _ in HALVES: C, mu, n = Y[f], Y[f].mean(0), Y[f].sum(0); S = [int(best((C[lab[f] == t].sum(0) + 10 * mu) / ((lab[f] == t).sum() + 10))) for t in COMMON]; out.append(np.mean([~np.isin(S, q[n[q] >= np.maximum.accumulate(n[q])]) for q in seqs]))
+    assert len(out) == 14; put("special.never", 100 * np.mean(out))
+
 if __name__ == "__main__":
-    edits_by_type(); words_and_growth(); new_solvers(); json.dump(K, open(OUT / "explain.json", "w"), indent=0)
+    edits_by_type(); words_and_growth(); new_solvers(); specialists(); json.dump(K, open(OUT / "explain.json", "w"), indent=0)
     for k, v in K.items(): print(k, *(f"{x:.3f}" for x in v))

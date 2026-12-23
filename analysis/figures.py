@@ -20,14 +20,18 @@ def panel(ax, xs, labels, win, rou, lo, hi, best, title, gap, dotted):
         if dotted: ax.plot(x[-2:], y[-2:], ls=(0, (1, 1.2)), **{**kw, "zorder": z - .5}); ax.plot(x[-1:], y[-1:], ls="none", **kw, **mk)
     ax.fill_between(x, np.array(win) + lo, np.array(win) + hi, color=TEAL, alpha=.16, lw=0, zorder=1); ax.set_xticks(x, labels); ax.set_title(title); ax.set_xlim(x[0], x[-1]); ax.margins(y=.05)
     ax.annotate("", (x[-1] + gap, rou[-1]), (x[-1] + gap, win[-1]), arrowprops=dict(arrowstyle="<->", color=INK, lw=.8, shrinkA=0, shrinkB=0, mutation_scale=6), annotation_clip=False); ax.text(x[-1] + 1.55 * gap, (rou[-1] + win[-1]) / 2, f"+{rou[-1] - win[-1]:.1f}", va="center", fontweight="bold", fontsize=8.2)
-fig, A = plt.subplots(1, 3, figsize=(6.75, 1.92), width_ratios=(1.35, 1, 1)); K = [1, 2, 4, 8, 16, 32, 64, "all"]; q = lambda n, i=0: [F[f"s4.all.{n}.{k}"][i] for k in K]
+fig, A = plt.subplots(1, 4, figsize=(6.75, 1.92), width_ratios=(1.38, 1, 1, 1)); K = [1, 2, 4, 8, 16, 32, 64, "all"]; q = lambda n, i=0: [F[f"s4.all.{n}.{k}"][i] for k in K]
 panel(A[0], range(8), K, q("winner"), q("routing"), q("lead", 1), q("lead", 2), q("best"), "a  Many searches", .30, True); A[0].set_ylabel("Accuracy (%)")
 A[0].text(5.15, q("routing")[5] + 1.6, "version routing", color=TEAL, fontweight="bold", ha="right"); A[0].text(4.9, q("winner")[5] - 3.2, "one winner", color=GREY, fontweight="bold", ha="left"); A[0].annotate("best single version*", (3.0, q("best")[3]), (3.2, 41.2), color="#8A93A0", ha="left", fontsize=7.2, arrowprops=dict(arrowstyle="-", color=PALE, lw=.7, shrinkB=1.5))
 D = ["1", "2", "4", "8", "12", "all"]
-for ax, s, t in ((A[1], "s1", "b  One search"), (A[2], "s2", "c  One search, new solvers")):
+for ax, s, t in ((A[1], "s1", "b  One search"), (A[2], "s2", "c  New solvers"), (A[3], "s8", "d  Second test")):
     h = lambda n, i=0: [F[f"{s}.{n}.{d}"][i] if f"{s}.{n}.{d}" in F else 0 for d in D]; panel(ax, range(6), D, h("one_winner"), h("version_routing"), h("version_routing.lead", 1), h("version_routing.lead", 2), h("best_single_version"), t, .22, False)
 for a in A: a.set_xlabel("Versions kept")
-A[0].set_yticks([35, 40, 45, 50, 55, 60]); A[1].set_yticks([64, 66, 68, 70, 72]); A[2].set_yticks([56, 58, 60, 62, 64, 66]); fig.subplots_adjust(left=.062, right=.945, top=.87, bottom=.205, wspace=.40); save(fig, "fig_results")
+A[0].set_yticks([35, 40, 45, 50, 55, 60]); A[1].set_yticks([64, 66, 68, 70, 72]); A[2].set_yticks([56, 58, 60, 62, 64, 66]); A[3].set_yticks([42, 46, 50, 54, 58]); fig.subplots_adjust(left=.062, right=.948, top=.87, bottom=.205, wspace=.50); save(fig, "fig_results")
+# where the lead comes from
+fig, ax = plt.subplots(figsize=(3.25, 1.42)); K = [4, 8, 16, 32, 64, "all"]; lo, up = (np.array([g(f"s4.all.{n}.{k}") for k in K]) for n in ("lead_past", "over_past")); LIGHT = "#93C3BC"
+ax.bar(range(6), lo, .64, color=LIGHT, label="past winners"); ax.bar(range(6), up, .64, bottom=lo, color=TEAL, edgecolor="white", lw=.8, label="versions that never won"); ax.text(5, lo[-1] / 2, f"{lo[-1]:.1f}", ha="center", va="center", fontweight="bold", fontsize=7.6); ax.text(5, lo[-1] + up[-1] / 2, f"{up[-1]:.1f}", ha="center", va="center", fontweight="bold", fontsize=7.6, color="white")
+h, l = ax.get_legend_handles_labels(); ax.legend(h[::-1], l[::-1], loc="upper left", bbox_to_anchor=(.02, 1.0), frameon=False, fontsize=7.6, handlelength=.9, handleheight=.9, handletextpad=.6, labelspacing=.55); ax.set_xticks(range(6), K); ax.tick_params(axis="x", length=0); ax.set_yticks([0, 2, 4, 6]); ax.set_ylim(0, 6.3); ax.set_xlabel("Versions kept"); ax.set_ylabel("Lead of routing (points)"); fig.subplots_adjust(left=.112, right=.995, top=.975, bottom=.235); save(fig, "fig_source")
 # why
 fig, A = plt.subplots(1, 3, figsize=(6.75, 2.12), width_ratios=(1, 1.12, .92)); ax = A[0]; k = np.arange(1, 9); up, dn = [g(f"edits.{i}.repairs") for i in k], [g(f"edits.{i}.breaks") for i in k]
 ax.bar(k, up, .68, color=TEAL); ax.bar(k, [-d for d in dn], .68, color=ORANGE); ax.axhline(0, color=INK, lw=.7); ax.plot(k, np.subtract(up, dn), color=INK, marker="o", ms=3.6, mec="white", mew=.6, lw=1.2)
@@ -56,7 +60,7 @@ def small(ax, i):
     ks = Z[i]["ks"]; j = [n for n, k in enumerate(ks) if k in SHOW or k == ks[-1]]; Y = 100 * N4[f"A{i}"].mean(2)[j]; x = np.log2([ks[n] for n in j]); ax.fill_between(x, Y[:, 0], Y[:, 1], color=TEAL, alpha=.14, lw=0); ax.plot(x, Y[:, 0], color=GREY, lw=1.4, marker="s", ms=2.8, mec="white", mew=.4, clip_on=False); ax.plot(x, Y[:, 1], color=TEAL, lw=1.4, marker="o", ms=3.1, mec="white", mew=.4, clip_on=False)
     t = np.arange(0, 10, 2 if ks[-1] < 60 else 3); ax.set_xticks(t, [str(2 ** v) for v in t]); ax.set_xlim(0, x[-1] + .1); ax.set_title(SOL[P[i]["solver"]].replace(", 8-bit", " 8-bit") + "\n" + SET[P[i]["pid"][:4]].replace(", new loops", ", new"), fontsize=6.8, fontweight="normal", pad=3); ax.tick_params(labelsize=6.6); lo, hi = Y[:, :2].min(), Y[:, :2].max(); m = max(0, 6 - (hi - lo)) / 2; ax.set_ylim(lo - m - .04 * (hi - lo), hi + m + .06 * (hi - lo)); ax.yaxis.set_major_locator(mpl.ticker.MaxNLocator(3, integer=True))
 H = [mpl.lines.Line2D([], [], color=TEAL, marker="o", ms=4, mec="white", mew=.5, lw=1.5, label="version routing"), mpl.lines.Line2D([], [], color=GREY, marker="s", ms=3.6, mec="white", mew=.5, lw=1.5, label="one winner")]
-fig, A = plt.subplots(2, 6, figsize=(6.75, 2.62)); A = A.ravel(); L = [i for i in rows if P[i]["N"] > 64]
+fig, A = plt.subplots(2, 6, figsize=(6.75, 2.45)); A = A.ravel(); L = [i for i in rows if P[i]["N"] > 64]
 for ax, i in zip(A, L): small(ax, i)
 A[11].axis("off"); A[11].legend(handles=H, loc="center", frameon=False, fontsize=7.4, bbox_to_anchor=(.42, .5), handlelength=1.8, labelspacing=.9)
 fig.supxlabel("Versions kept", fontsize=7.6, y=.012); fig.supylabel("Accuracy (%)", fontsize=7.6, x=.006); fig.subplots_adjust(left=.062, right=.992, top=.875, bottom=.155, wspace=.42, hspace=.78); save(fig, "fig_pools")

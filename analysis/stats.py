@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from data import *; from boot import cluster
 import pandas as pd
 B, rng, F = 10000, np.random.default_rng(20261222), {}
-draw = lambda n: rng.multinomial(n, np.full(n, 1 / n), size=B).astype(np.float32) / n
+draw = lambda n, g=rng: g.multinomial(n, np.full(n, 1 / n), size=B).astype(np.float32) / n
 def put(k, v, b=None): v = round(float(v), 6); F[k] = [float(v)] if b is None else [float(v), *np.percentile(b, [2.5, 97.5]).tolist()]
 slug = lambda s: s.lower().replace(",", "").replace(" ", "_")
 
@@ -33,7 +33,7 @@ for n, i in ix.items():
     if i != w: D = (X[:, 5, i] - X[:, 5, w]) - (X[:, 3, i] - X[:, 3, w]); put(f"s1.{n}.growth", D.mean(), b1(D))
 for t in TASKS:
     m = np.flatnonzero(task == t); D = X[:, 5, r] - X[:, 5, w]; put(f"s1.task.{t}.lead", D[m].mean(), b1(D, m)); put(f"s1.task.{t}.one_winner", X[m][:, 5, w].mean()); put(f"s1.task.{t}.version_routing", X[m][:, 5, r].mean()); put(f"s1.task.{t}.searches", len(m))
-D = X[:, 3, r] - X[:, 5, w]; put("s1.eight_vs_all", D.mean(), b1(D)); D = X[:, 5, r] - X[:, 5, ix["best_single_version"]]; put("s1.vs_best_single", D.mean(), b1(D)); D = X[:, 5, w] - X[:, 3, w]; put("s1.one_winner.gain8", D.mean(), b1(D)); D = X[:, 5, r] - X[:, 3, r]; put("s1.version_routing.gain8", D.mean(), b1(D))
+D = X[:, 3, r] - X[:, 5, w]; put("s1.eight_vs_all", D.mean(), b1(D)); D = X[:, 5, r] - X[:, 5, ix["best_single_version"]]; put("s1.vs_best_single", D.mean(), b1(D)); [put(f"s1.vs_{n}", (X[:, 5, r] - X[:, 5, ix[n]]).mean(), b1(X[:, 5, r] - X[:, 5, ix[n]])) for n in ("past_winners", "as_many_best")]; D = X[:, 5, w] - X[:, 3, w]; put("s1.one_winner.gain8", D.mean(), b1(D)); D = X[:, 5, r] - X[:, 3, r]; put("s1.version_routing.gain8", D.mean(), b1(D))
 A = X[:, 5].mean(2); put("s1.below.one_winner", (A[:, w] < A[:, ix["original"]]).sum()); put("s1.below.version_routing", (A[:, r] < A[:, ix["original"]]).sum()); put("s1.better", (A[:, r] > A[:, w]).sum()); put("s1.worse", (A[:, r] < A[:, w]).sum()); put("s1.searches", len(R)); put("s1.versions", R.versions.sum())
 O = 100 * s["ODD"].astype(np.float32); D = O[:, 2] - O[:, 0]; WO = {t: draw(300) for t in TASKS}; put("s1.exit.tested", O[:, 0].mean()); put("s1.exit.routing", O[:, 2].mean()); put("s1.exit.winner", O[:, 1].mean()); put("s1.exit.diff", D.mean(), sum(((WO[t] @ D[task == t].T) * WR[:, task == t]).sum(1) for t in TASKS) / len(R)); put("s1.exit.checks", 300 * R.versions.sum())
 Q = pd.read_csv(OUT / "s1_optimizers.csv"); DO = np.load(OUT / "s1_opt.npz")
@@ -41,22 +41,30 @@ for (g, m), q in Q.groupby(["group", "mode"]):
     d = 100 * (q.routing - q.winner).values; k = f"opt.{g}.{m}"; put(f"{k}.runs", len(q)); put(f"{k}.one_winner", 100 * q.winner.mean()); put(f"{k}.version_routing", 100 * q.routing.mean()); put(f"{k}.versions", q.versions.mean()); rng.integers(len(d), size=(B, len(d)))      # unused, keeps the random stream of the intervals below
     put(f"{k}.lead", d.mean(), cluster([100 * DO[f"D{i}"].astype(np.float32) for i in q.index], 1, q.task.values, q.task.values))
 
-# study 2: two new solvers, 512 new questions per task
-s = np.load(OUT / "s2.npz"); X, cells, names = 100 * s["X"].astype(np.float32), list(s["cells"]), [slug(n) for n in s["names"]]; ix = {n: i for i, n in enumerate(names)}; WQ = {t: draw(512) for t in TASKS}; ct = [c.split("/")[0] for c in cells]; b2 = lambda D, m=range(6): sum(WQ[ct[i]] @ D[i] for i in m) / len(m); w, r = ix["one_winner"], ix["version_routing"]
-for d, dn in enumerate(DEP):
+# studies 2 and 8: new solvers, 512 new questions per task
+def solver_test(p, W):
+    s = np.load(OUT / f"{p}.npz"); X, cells, names = 100 * s["X"].astype(np.float32), list(s["cells"]), [slug(n) for n in s["names"]]; ix = {n: i for i, n in enumerate(names)}; ct = [c.split("/")[0] for c in cells]; b2 = lambda D, m=range(len(cells)): sum(W[ct[i]] @ D[i] for i in m) / len(m); w, r = ix["one_winner"], ix["version_routing"]
+    for d, dn in enumerate(DEP):
+        for n, i in ix.items():
+            put(f"{p}.{n}.{dn}", X[:, d, i].mean())
+            if i != w and (dn in ("4", "8", "all") or i == r): D = X[:, d, i] - X[:, d, w]; put(f"{p}.{n}.lead.{dn}", D.mean(), b2(D))
     for n, i in ix.items():
-        put(f"s2.{n}.{dn}", X[:, d, i].mean())
-        if i != w and (dn in ("4", "8", "all") or i == r): D = X[:, d, i] - X[:, d, w]; put(f"s2.{n}.lead.{dn}", D.mean(), b2(D))
-for n, i in ix.items():
-    put(f"s2.{n}.tokens", s["tok"][:, 5, i].sum())
-    if i != w: D = (X[:, 5, i] - X[:, 5, w]) - (X[:, 3, i] - X[:, 3, w]); put(f"s2.{n}.growth", D.mean(), b2(D))
+        put(f"{p}.{n}.tokens", s["tok"][:, 5, i].sum())
+        if i != w: D = (X[:, 5, i] - X[:, 5, w]) - (X[:, 3, i] - X[:, 3, w]); put(f"{p}.{n}.growth", D.mean(), b2(D))
+    D = X[:, 5, r] - X[:, 5, w]
+    for i, c in enumerate(cells):
+        k = c.replace("/", "."); put(f"{p}.cell.{k}.lead", D[i].mean(), W[ct[i]] @ D[i]); put(f"{p}.cell.{k}.tokens", 100 * (s["tok"][i, 5, r] / s["tok"][i, 5, w] - 1))
+        for n in ("original", "one_winner", "version_routing", "fixed_penalty", "best_single_version", "vote", "nearest_neighbors_embeddings"): put(f"{p}.cell.{k}.{n}", X[i, 5, ix[n]].mean())
+    for n in ("vote", "best_single_version", "original", "past_winners", "as_many_best"): D = X[:, 5, r] - X[:, 5, ix[n]]; put(f"{p}.vs_{n}", D.mean(), b2(D))
+    for n in ("one_winner", "version_routing"): D = X[:, 5, ix[n]] - X[:, 3, ix[n]]; put(f"{p}.{n}.gain8", D.mean(), b2(D))
+    return s, X, cells, ix, ct, b2
+s, X, cells, ix, ct, b2 = solver_test("s2", {t: draw(512) for t in TASKS}); w, r = ix["one_winner"], ix["version_routing"]
 D = X[:, 5, r] - X[:, 5, w]; C, M = [i for i in range(6) if ct[i] != "gsm8k"], [i for i in range(6) if ct[i] == "gsm8k"]; put("s2.class.lead", D[C].mean(), b2(D, C)); put("s2.math.lead", D[M].mean(), b2(D, M)); f = X[:, 5, ix["fixed_penalty"]] - X[:, 5, w]; put("s2.class.fixed", f[C].mean(), b2(f, C)); put("s2.math.fixed", f[M].mean(), b2(f, M))
-for i, c in enumerate(cells):
-    k = c.replace("/", "."); put(f"s2.cell.{k}.lead", D[i].mean(), WQ[ct[i]] @ D[i]); put(f"s2.cell.{k}.tokens", 100 * (s["tok"][i, 5, r] / s["tok"][i, 5, w] - 1))
-    for n in ("original", "one_winner", "version_routing", "fixed_penalty", "best_single_version", "vote", "nearest_neighbors_embeddings"): put(f"s2.cell.{k}.{n}", X[i, 5, ix[n]].mean())
-for n in ("vote", "best_single_version", "original"): D = X[:, 5, r] - X[:, 5, ix[n]]; put(f"s2.vs_{n}", D.mean(), b2(D))
-D = X[:, 5, w] - X[:, 3, w]; put("s2.one_winner.gain8", D.mean(), b2(D)); D = X[:, 5, r] - X[:, 3, r]; put("s2.version_routing.gain8", D.mean(), b2(D))
 put("s2.answers", 70656)
+g8 = np.random.default_rng(8); s, X, cells, ix, ct, b2 = solver_test("s8", {t: draw(512, g8) for t in ("banking77", "trec")}); D = X[:, 5, r] - X[:, 5, w]; V = X[:, 5, r] - X[:, 5, ix["best_single_version"]]      # its own random stream
+for g in ("qwen", "qwen7", "qwen14", "banking77", "trec"): m = [i for i, c in enumerate(cells) if g in c.split("/")]; put(f"s8.{g}.lead", D[m].mean(), b2(D, m)); put(f"s8.{g}.vs_best", V[m].mean(), b2(V, m))
+f = 100 * s["four"].astype(np.float32); put("s8.four.complement", f[:, 0].mean()); put("s8.four.scores", f[:, 1].mean()); put("s8.four.diff", (f[:, 0] - f[:, 1]).mean(), b2(f[:, 0] - f[:, 1])); put("s8.one_winner.gain4", (X[:, 5, w] - X[:, 2, w]).mean(), b2(X[:, 5, w] - X[:, 2, w])); put("s8.ahead", (D.mean(1) > 1e-9).sum()); put("s8.level", (np.abs(D.mean(1)) < 1e-9).sum())
+put("s8.answers", 73728); put("solvers.answers", 70656 + 73728)
 
 # study 3: 682 loops
 pan, R3 = loops(); same = {k: tag(json.dumps(p["ids"])) for k, p in pan.items()}; H = np.load(OUT / "s3.npz")["H"].astype(np.float32) * 100; M = pd.read_csv(OUT / "s3_runs.csv"); E = pd.read_csv(OUT / "s3_edits.csv"); W3 = {h: draw(300) for h in sorted(set(same.values()))}
@@ -86,7 +94,7 @@ L3 = [(r, np.diff(np.stack([bits(r["bits"][v]) for v in r["path"]]), axis=0)) fo
 put("edits.late.gain", late.gain.mean(), cluster([100 * d[4:].sum(0) for _, d in L3], [[len(d[4:])] for _, d in L3], [r["task"] + r["series"] for r, _ in L3], [same[r["pid"]] for r, _ in L3]))
 
 # study 4: pools of versions from many searches
-Z = json.load(open(OUT / "s4.json")); N4 = np.load(OUT / "s4.npz"); W4 = {h: draw(600) for h in sorted({z["ids"] for z in Z})}; A = [100 * N4[f"A{i}"] for i in range(len(Z))]; big = [i for i, z in enumerate(Z) if z["N"] > 64]; NAMES = ("winner", "routing", "fixed", "best"); GRID = (1, 2, 4, 8, 16, 32, 64)
+Z = json.load(open(OUT / "s4.json")); N4 = np.load(OUT / "s4.npz"); W4 = {h: draw(600) for h in sorted({z["ids"] for z in Z})}; A = [100 * N4[f"A{i}"] for i in range(len(Z))]; big = [i for i, z in enumerate(Z) if z["N"] > 64]; NAMES = ("winner", "routing", "fixed", "best", "past", "many"); GRID = (1, 2, 4, 8, 16, 32, 64)
 at = lambda i, k: A[i][Z[i]["ks"].index(k) if k != "all" else -1]; mean = lambda I, f: np.mean([f(i).mean() for i in I]); b4 = lambda I, f: np.mean([W4[Z[i]["ids"]] @ f(i).astype(np.float32) for i in I], 0)
 put("s4.pools", len(big)); put("s4.pools_all", len(Z)); put("s4.versions", sum(Z[i]["N"] for i in big)); put("s4.min", min(Z[i]["N"] for i in big)); put("s4.max", max(Z[i]["N"] for i in big)); put("s4.searches", sum(Z[i]["searches"] for i in big))
 sets = {"all": big, "all15": list(range(len(Z))), "class": [i for i in big if Z[i]["task"] != "gsm8k"], "math": [i for i in big if Z[i]["task"] == "gsm8k"], "qwen25": [i for i in big if "2.5" in Z[i]["solver"]], "qwen35": [i for i in big if "3.5" in Z[i]["solver"]], "trec": [i for i in big if Z[i]["task"] == "trec"], "banking77": [i for i in big if Z[i]["task"] == "banking77"]}
@@ -94,7 +102,9 @@ for g, I in sets.items():
     put(f"s4.{g}.pools", len(I)); put(f"s4.{g}.pos", sum((at(i, "all")[1] - at(i, "all")[0]).mean() > 1e-9 for i in I))
     for k in ([*GRID, "all"] if g != "all15" else ["all"]):
         for j, n in enumerate(NAMES): f = lambda i: at(i, k)[j]; put(f"s4.{g}.{n}.{k}", mean(I, f), b4(I, f))
-        for n, j in (("lead", 1), ("lead_fixed", 2)): f = lambda i: at(i, k)[j] - at(i, k)[0]; put(f"s4.{g}.{n}.{k}", mean(I, f), b4(I, f))
+        for n, j in (("lead", 1), ("lead_fixed", 2), ("lead_past", 4), ("lead_many", 5)): f = lambda i: at(i, k)[j] - at(i, k)[0]; put(f"s4.{g}.{n}.{k}", mean(I, f), b4(I, f))
+        for n, j in (("over_past", 4), ("over_many", 5)): f = lambda i: at(i, k)[1] - at(i, k)[j]; put(f"s4.{g}.{n}.{k}", mean(I, f), b4(I, f))
+        put(f"s4.{g}.past_count.{k}", np.mean([Z[i]["past"][Z[i]["ks"].index(k) if k != "all" else -1] for i in I]))
     if g != "all15":
         for a in (8, 32, 64):
             for n, j in (("winner", 0), ("routing", 1)): f = lambda i: at(i, "all")[j] - at(i, a)[j]; put(f"s4.{g}.{n}.gain{a}", mean(I, f), b4(I, f))
@@ -138,6 +148,11 @@ clean = {}
 for k, p in pan.items(): t = [norm(D[p["task"]][q]["question"]) for q in p["ids"]]; a, b = set(t[::2]), set(t[1::2]); clean[k] = np.array([x not in used[p["task"]] and x not in (b if i % 2 == 0 else a) for i, x in enumerate(t)])
 f = lambda i: (at(i, "all")[1] - at(i, "all")[0])[clean[Z[i]["pid"]]]; put("s4.clean.lead", mean(big, f)); put("s4.clean.dropped", sum((~clean[Z[i]["pid"]]).sum() for i in big)); put("s4.clean.total", 600 * len(big)); put("s4.clean.share", 100 * F["s4.clean.dropped"][0] / F["s4.clean.total"][0])
 
+# what the versions add that were never the best
+put("s4.over_past.ahead", sum((at(i, "all")[1] - at(i, "all")[4]).mean() > 1e-9 for i in big)); [put(f"s4.over_past.share{n}", 100 * F[f"s4.all.over_past.{k}"][0] / F[f"s4.all.lead.{k}"][0]) for n, k in (("", "all"), ("4", 4), ("8", 8), ("16", 16))]; [put(f"{s}.never_share", 100 * (1 - F[f"{s}.past_winners.lead.all"][0] / F[f"{s}.version_routing.lead.all"][0])) for s in ("s1", "s2", "s8")]; F["s8.tokens.saving"] = [100 * (1 - F["s8.version_routing.tokens"][0] / F["s8.one_winner.tokens"][0])]
+# study 9: 216 short searches, whole blocks of questions resampled within a task, one draw for the three solvers
+s9 = np.load(OUT / "s9.npz"); D9 = 100 * (s9["D"][:, 1].astype(float) - s9["D"][:, 0]).sum(1); g9 = np.random.default_rng(9); T9 = sorted(set(s9["task"].tolist())); S9 = {t: np.array([D9[s9["block"] == b].sum() for b in sorted(set(s9["block"][s9["task"] == t].tolist()))]) for t in T9}; put("s9.lead", D9.sum() / s9["D"][:, 0].size, sum(S9[t][g9.integers(len(S9[t]), size=(B, len(S9[t])))].sum(1) for t in T9) / s9["D"][:, 0].size); put("s9.searches", len(D9)); put("s9.versions", s9["N"].mean()); put("s9.back", s9["inf"].sum()); put("s9.one_winner", 100 * s9["D"][:, 0].mean()); put("s9.version_routing", 100 * s9["D"][:, 1].mean())
+
 # derived quantities quoted in the text
 F["s1.calls.saving8"] = [100 * (1 - F["s1.calls.8"][0] / F["s1.calls.all"][0])]; F["s2.vote.ratio"] = [F["s2.vote.tokens"][0] / F["s2.version_routing.tokens"][0]]; F["s2.tokens.saving"] = [100 * (1 - F["s2.version_routing.tokens"][0] / F["s2.one_winner.tokens"][0])]; F["s2.tokens.fixed"] = [100 * (F["s2.fixed_penalty.tokens"][0] / F["s2.one_winner.tokens"][0] - 1)]
 F["s4.max_lead"] = [max(F[f"pool.{i}.lead"][0] for i in big)]; F["s4.min_lead"] = [min(F[f"pool.{i}.lead"][0] for i in big)]; F["s4.vs_best_neg"] = [-F["s4.qwen35.vs_best"][0]]
@@ -166,4 +181,4 @@ if __name__ == "__main__":
     for k in F:
         if re.match(r"s4\.(all|all15|class|math|qwen25|qwen35|trec|banking77)\.(lead|gain|growth|winner|routing|routing\d+_vs_winner_all|vs_best|pos|pools)", k) and not re.search(r"\.(1|2|4|16)$", k): print(k, fm(k))
     for k in F:
-        if re.match(r"(s4\.(ceil|with|above|ahead|clean|pools|versions|min|max|searches|mean_size)|types|pool\.\d+\.(lead|types|N|clf|peak)|s1\.(version_routing|below|better|worse|eight|vs|task|exit|one_winner\.gain|fixed_penalty)|s2\.(version_routing|class|math|cell.*lead|vs|one_winner\.(gain|tok)|vote\.(lead|tok)|fixed)|s3\.(all|class|math)\.(lead|growth|loops)|s3\.(loops|versions|ahead|behind|below)|edits|clf|opt|few|s6|match)", k): print(k, fm(k))
+        if re.match(r"(s4\.(ceil|with|above|ahead|clean|pools|versions|min|max|searches|mean_size)|types|pool\.\d+\.(lead|types|N|clf|peak)|s1\.(version_routing|below|better|worse|eight|vs|task|exit|one_winner\.gain|fixed_penalty)|s2\.(version_routing|class|math|cell.*lead|vs|one_winner\.(gain|tok)|vote\.(lead|tok)|fixed)|s8\.(version_routing|qwen|trec|banking77|four|ahead|level|vs|one_winner\.(gain|tok)|vote\.(lead|tok)|fixed|cell.*lead)|s9|s4\.over|s3\.(all|class|math)\.(lead|growth|loops)|s3\.(loops|versions|ahead|behind|below)|edits|clf|opt|few|s6|match)", k): print(k, fm(k))

@@ -7,9 +7,11 @@
 
 \textbf{Pools.} A pool joins all versions with the same solver and the same 600 test questions. Versions with identical text count once. The pools of the Qwen2.5 solvers come from loops. Those of Qwen3.5 4B join 28 loops per task with GEPA and MIPROv2 runs. There are two disjoint sets of 600 questions per task, A and B, and the new loops share a set with public ones. Questions with an even index serve as checks and those with an odd index as test, and then the roles swap. We draw 100 random orders of the runs. Within a run the order of its versions is kept. The averages in \cref{fig:results}a and \cref{tab:pools} use the pools with more than 64 versions, the largest size that all of them share. \Cref{tab:poolsfull} adds the four smaller ones.
 
-\textbf{New solvers.} For each task we take the first GEPA run with 256 validation questions and a short start, with 16 versions on Banking77, 16 on TREC and 14 on GSM8K. Qwen2.5 1.5B and 7B answer 768 new questions per task with every version, greedily and in 16-bit precision. The questions exclude duplicates and everything in the training, validation and test sets of the runs. We use 256 of them as checks and 512 as test. An answer to a classification question counts by its first line, or else by the last label it mentions, and an answer to a math problem by its final number, as in the released code. The plan fixed the questions, word-count features, $\lambda=1$, the comparison with one winner at full size, and the growth of the lead from eight versions to all, before the answers were collected. Choosing $\lambda$ by cross-validation came later. It protects the tasks on which words say little, and \cref{tab:search} reports both forms.
+\textbf{New solvers.} For each task we take the first GEPA run with 256 validation questions and a short start, with 16 versions on Banking77, 16 on TREC and 14 on GSM8K. Qwen2.5 1.5B and 7B answer 768 new questions per task with every version, greedily and in 16-bit precision. The questions exclude duplicates and everything in the training, validation and test sets of these runs. We use 256 of them as checks and 512 as test. An answer to a classification question counts by its first line, or else by the last label it mentions, and an answer to a math problem by its final number, as in the released code. The plan fixed the questions, word-count features, $\lambda=1$, the comparison with one winner at full size, and the growth of the lead from eight versions to all, before the answers were collected. Choosing $\lambda$ by cross-validation came later. It protects the tasks on which words say little, and \cref{tab:search} reports both forms.
 
-\textbf{Baselines.} All routers use the same checks as version routing and choose their settings by the same five folds. \emph{First word} gives a question the version with the best accuracy on the checked questions that begin with the same word. \emph{Regions} clusters the questions by $k$-means into 1, 2, 4, 8 or 16 groups and gives each group its best version, which is the routing step of Mixture-of-Prompts \citep{wang2024mop}. \emph{Neighbors} averages the outcomes of the 1, 3, 10, 30, 100 or 256 most similar checked questions, with or without ten pseudo-checks at the mean of the version, as in routers between language models \citep{shnitzer2023routing,hu2024routerbench}. \emph{Ten neighbors} fixes ten questions and ten pseudo-checks. Accuracies per group or first word use the same ten pseudo-checks. Embeddings are 384-dimensional sentence vectors \citep{reimers2019sbert,wang2020minilm}. The \emph{vote} takes the most frequent answer over all versions, and ties go to the answer of the winner. \emph{Shifted choices} gives each question the version that version routing chose for the previous one, which keeps the mix of versions and removes the match. The best version for a true type in \cref{sec:why} is the version with the highest accuracy on the checks of this type, again with ten pseudo-checks. The correlation between predicted and true differences is taken over all versions and test questions of a pool at $\lambda=1$, after removing the mean of every question and of every version from both.
+\textbf{Second test on new solvers.} The second test takes the versions of the GEPA runs with seed 4 on TREC and on Banking77, 16 each, and adds Qwen2.5 14B to the two solvers. The checks are the 256 validation questions of each run, which the new solvers answer again with every version. The 512 test questions per task are new, and none of them occurs in the first test or in the training or validation set of the two runs. The router is the one of \cref{alg:routing}, unchanged. The plan was written before the answers were collected, and its main comparison asked another question. If only four versions can be kept, do four that complement each other on the checks beat the four with the best scores? They do not, at \val{54.8}{s8.four.complement}\% against \val{55.3}{s8.four.scores}\% ($-$\val{0.5}{-s8.four.diff}, CI \ci{$-$1.7}{0.6}{s8.four.diff}). The four were built up from the winner, each time adding the version that makes the most routed checks right out of fold at $\lambda=1$. Routing over all versions against one winner was among the comparisons that the plan calls exploratory.
+
+\textbf{Baselines.} All routers use the same checks as version routing and choose their settings by the same five folds. \emph{First word} gives a question the version with the best accuracy on the checked questions that begin with the same word. \emph{Regions} clusters the questions by $k$-means into 1, 2, 4, 8 or 16 groups and gives each group its best version, which is the routing step of Mixture-of-Prompts \citep{wang2024mop}. \emph{Neighbors} averages the outcomes of the 1, 3, 10, 30, 100 or 256 most similar checked questions, with or without ten pseudo-checks at the mean of the version, as in routers between language models \citep{shnitzer2023routing,hu2024routerbench}. \emph{Ten neighbors} fixes ten questions and ten pseudo-checks, on word counts. Accuracies per group or first word use the same ten pseudo-checks. Embeddings are 384-dimensional sentence vectors \citep{reimers2019sbert,wang2020minilm}. The \emph{vote} takes the most frequent answer over all versions, and ties go to the answer of the winner. \emph{Past winners} keeps the versions with at least as many correct checks as every version before them, so that ties count as wins, and routes over them with a $\lambda$ of their own. \emph{As many best scores} does the same with the same number of versions, taken from the top of the ranking by correct checks. \emph{Shifted choices} gives each question the version that version routing chose for the previous one, which keeps the mix of versions and removes the match. The best version for a true type in \cref{sec:why} is the version with the highest accuracy on the checks of this type, again with ten pseudo-checks. The correlation between predicted and true differences is taken over all versions and test questions of a pool at $\lambda=1$, after removing the mean of every question and of every version from both.
 
 \textbf{Intervals.} All intervals are percentile intervals from 10{,}000 paired bootstrap draws \citep{dror2018hitchhiker,miller2024errorbars}. Questions are resampled within their set, and every solver, run and pool that answers the same questions shares the draw. Searches are also resampled within a task, and loops within a task and a study. The intervals for pools hold the versions fixed.
 
@@ -43,7 +45,7 @@
 \caption{\textbf{Lead by versions and checks.} Average lead of version routing over one winner in the 11 large pools, in points. Both rules see the same random subset of the checks. Averages over 20 draws, each with its own subset and its own order of the runs.}
 \label{tab:checks}
 \centering
-\footnotesize
+\scriptsize
 \input{generated/tab_checks.tex}
 \end{table}
 
@@ -64,7 +66,7 @@
 \caption{\textbf{Versions of one pool, Qwen2.5 7B on TREC B.} Accuracy in \% by type of question. The winner is also the best version for numbers. Each quote is the part of the instruction that sets it apart.}
 \label{tab:examples}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{4pt}
 \input{generated/tab_examples.tex}
 \end{table}
@@ -72,24 +74,28 @@
 \subsection{Single searches and new solvers in detail}
 \label{app:searches}
 
-\Cref{tab:depth} gives every policy at every size, including the two simple routers that the plan named, the first word and ten neighbors. With all versions, \val{three}{s1.below.version_routing} of the \val{21}{s1.searches} searches end below their original instruction under routing and \val{six}{s1.below.one_winner} under one winner. \Cref{tab:cells} splits the test on new solvers by task and solver. Leaving out any one of its six cells keeps the lead between \val{2.3}{loo.s2.min} and \val{3.4}{loo.s2.max} points and its growth between \val{1.0}{loo.s2.growth.min} and \val{2.8}{loo.s2.growth.max}. On the four classification cells together the lead is \val{4.2}{s2.class.lead} points (CI \ci{2.5}{5.8}{s2.class.lead}), and on math it is \val{0.3}{s2.math.lead} (\ci{$-$1.2}{1.7}{s2.math.lead}). On Banking77 with the 7B solver, the original instruction is still the best single version. On the checks it was \val{0.4}{cell.gap} points behind the winner. How many tokens routing processes depends on the length of the versions it picks. Against one winner, it needs \val{56}{-s2.cell.gsm8k.qwen.tokens}\% fewer on GSM8K with the 1.5B solver, where the winner is the longest version, and \val{163}{s2.cell.banking77.qwen.tokens}\% more on Banking77 with the same solver, where it is the shortest.
+\Cref{tab:depth} gives every policy at every size, including the two simple routers that the plan named, the first word and ten neighbors. With all versions, \val{three}{s1.below.version_routing} of the \val{21}{s1.searches} searches end below their original instruction under routing and \val{six}{s1.below.one_winner} under one winner. \Cref{tab:cells} splits both tests on new solvers by task and solver. Leaving out any one of the six cells of the first test keeps the lead between \val{2.3}{loo.s2.min} and \val{3.4}{loo.s2.max} points and its growth between \val{1.0}{loo.s2.growth.min} and \val{2.8}{loo.s2.growth.max}. On the four classification cells together the lead is \val{4.2}{s2.class.lead} points (CI \ci{2.5}{5.8}{s2.class.lead}), and on math it is \val{0.3}{s2.math.lead} (\ci{$-$1.2}{1.7}{s2.math.lead}). On Banking77 with the 7B solver, the original instruction is still the best single version. On the checks it was \val{0.4}{cell.gap} points behind the winner. How many tokens routing processes depends on the length of the versions it picks. Against one winner, it needs \val{56}{-s2.cell.gsm8k.qwen.tokens}\% fewer on GSM8K with the 1.5B solver, where the winner is the longest version, and \val{163}{s2.cell.banking77.qwen.tokens}\% more on Banking77 with the same solver, where it is the shortest.
+
+In the second test, routing is ahead in \val{five}{s8.ahead} of the six cells. In the sixth, Banking77 with the 7B solver, cross-validation returns to one winner. The lead is \val{6.1}{s8.qwen.lead} points with the 1.5B solver (CI \ci{3.7}{8.4}{s8.qwen.lead}), \val{2.8}{s8.qwen7.lead} with 7B (\ci{1.2}{4.5}{s8.qwen7.lead}) and \val{2.2}{s8.qwen14.lead} with 14B (\ci{$-$0.1}{4.6}{s8.qwen14.lead}), and without any one cell it stays between \val{2.7}{loo.s8.min} and \val{4.5}{loo.s8.max}. On TREC the winner on the checks is also the best single version on the test questions of every solver, and routing is \val{3.8}{s8.trec.vs_best} points ahead of it (\ci{2.1}{5.5}{s8.trec.vs_best}). On Banking77 it is level with the best single version ($-$\val{0.1}{-s8.banking77.vs_best}, \ci{$-$2.5}{2.2}{s8.banking77.vs_best}). Routing processed \val{22}{s8.tokens.saving}\% fewer tokens than one winner.
+
+Other public runs had many of the test questions in their own data, \val{926}{clean.s2.used} of \val{1{,}536}{clean.s2.total} in the first test and \val{727}{clean.s8.used} of \val{1{,}024}{clean.s8.total} in the second. They played no part in writing the versions tested here. On the questions that no public run used, the lead is \val{2.0}{clean.s2.lead} points in the first test (CI \ci{0.4}{3.5}{clean.s2.lead}) and \val{2.0}{clean.s8.lead} in the second (\ci{$-$0.2}{4.3}{clean.s8.lead}).
 
 The plan also asked for a stricter grader on math, which accepts only a last line of the form ``\#\#\#\# number''. If routing learns from the usual grades and is then tested strictly, it falls to \val{76.5}{math.mixed.routing}\% against \val{83.3}{math.mixed.winner}\% for one winner, since many right answers add words to the marker or leave it out. If the checks use the strict grader as well, the two are level at \val{84.4}{math.strict.routing}\% and \val{83.8}{math.strict.winner}\%. Routing optimizes what the checks reward, so checks and use should share one grader.
 
 \begin{table}[h!]
-\caption{\textbf{All policies by number of versions.} Accuracy in \% and the change of the lead over one winner from eight versions to all, in points with 95\% intervals. $^{*}$Uses the test answers.}
+\caption{\textbf{All policies by number of versions.} Accuracy in \%. \emph{Growth} is the change of the lead over one winner from eight versions to all, in points with 95\% intervals. With one version, every policy is the original instruction. Regions and neighbors use sentence embeddings unless stated. $^{*}$Uses the test answers.}
 \label{tab:depth}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.1pt}
 \input{generated/tab_depth.tex}
 \end{table}
 
 \begin{table}[h!]
-\caption{\textbf{New solvers by task.} Accuracy in \% with all versions on 512 test questions. $^{*}$Picked with the test answers.}
+\caption{\textbf{Both tests on new solvers by task.} Accuracy in \% with all versions on 512 test questions. $^{*}$Picked with the test answers.}
 \label{tab:cells}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{4.5pt}
 \input{generated/tab_cells.tex}
 \end{table}
@@ -102,7 +108,7 @@ The plan also asked for a stricter grader on math, which accepts only a last lin
 \caption{\textbf{Other optimizers on Qwen3.5 4B.} Accuracy in \%, leads in points and average number of versions per run.}
 \label{tab:optim}
 \centering
-\footnotesize
+\scriptsize
 \input{generated/tab_optim.tex}
 \end{table}
 
@@ -118,3 +124,5 @@ The plan also asked for a stricter grader on math, which accepts only a last lin
 \setlength{\tabcolsep}{4.5pt}
 \input{generated/tab_loops.tex}
 \end{table}
+
+\textbf{Short searches on other tasks.} We also apply version routing to \val{216}{s9.searches} short searches on AG News \citep{zhang2015character}, CommonsenseQA \citep{talmor2019commonsenseqa} and Emotion \citep{saravia2018carer}, with Qwen2.5 1.5B and 7B and SmolLM2 1.7B \citep{allal2025smollm2}. Each has up to eight versions, \val{2.9}{s9.versions} different ones on average, 96 checks and 144 test questions. With so few versions there is little to route. Cross-validation returns to one winner in \val{176}{s9.back} of the searches, and the two rules end level at \val{67.8}{s9.one_winner}\% and \val{67.9}{s9.version_routing}\% ($+$\val{0.1}{s9.lead}, CI \ci{$-$0.0}{0.2}{s9.lead}).
