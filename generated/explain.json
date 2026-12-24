@@ -239,5 +239,79 @@
 5.06966,
 2.504103,
 7.6393
+],
+"shipped.one_winner_all": [
+53.301515
+],
+"shipped.routing_all": [
+59.332727
+],
+"shipped.one_winner": [
+52.580455
+],
+"shipped.routing": [
+56.945909
+],
+"shipped.routing_others": [
+58.048485
+],
+"shipped.routing_random": [
+57.414545
+],
+"shipped.lead": [
+3.644394,
+2.675451,
+4.614394
+],
+"shipped.added": [
+2.386818,
+1.560587,
+3.237886
+],
+"shipped.over_random": [
+-0.468636,
+-1.103197,
+0.174402
+],
+"shipped.all_over_random": [
+1.918182,
+1.362879,
+2.474439
+],
+"shipped.added.pools": [
+10.0
+],
+"shipped.added.0": [
+0.0
+],
+"shipped.added.1": [
+4.893333
+],
+"shipped.added.2": [
+1.113333
+],
+"shipped.added.3": [
+5.333333
+],
+"shipped.added.4": [
+4.415
+],
+"shipped.added.5": [
+1.666667
+],
+"shipped.added.6": [
+2.166667
+],
+"shipped.added.7": [
+1.166667
+],
+"shipped.added.8": [
+2.333333
+],
+"shipped.added.9": [
+1.333333
+],
+"shipped.added.10": [
+1.833333
 ]
 }

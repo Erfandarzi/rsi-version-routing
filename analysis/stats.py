@@ -129,6 +129,7 @@ for j, n in enumerate(N6):
         f = lambda i: A6[i, 2, j] - A6[i, 2, 0]; put(f"s6.{n}.lead.all", mean(big, f), b4(big, f)); f = lambda i: A6[i, 2, 1] - A6[i, 2, j]; put(f"s6.{n}.behind", mean(big, f), b4(big, f)); put(f"s6.{n}.pos", sum((A6[i, 2, j] - A6[i, 2, 0]).mean() > 1e-9 for i in big))
         for i in range(len(Z)): put(f"pool.{i}.lead.{n}", (A6[i, 2, j] - A6[i, 2, 0]).mean())
 f = lambda i: at(i, 1)[0] - at(i, "all")[0]; put("s4.all.original.lead", mean(big, f), b4(big, f)); f = lambda i: at(i, "all")[3] - at(i, "all")[0]; put("s4.all.best.lead", mean(big, f), b4(big, f))
+low15 = [i for i in big if "1.5b" in Z[i]["solver"] and Z[i]["task"] != "gsm8k"]; others6 = [i for i in big if i not in low15]; f = lambda i: at(i, "all")[1] - at(i, "all")[0]; put("s4.low15.pools", len(low15)); put("s4.low15.share", 100 * len(low15) * mean(low15, f) / (len(big) * mean(big, f))); put("s4.others6.pools", len(others6)); put("s4.others6.lead", mean(others6, f), b4(others6, f))      # uses the weights drawn above, so no older number moves
 FINE = [k for k in Z[big[0]]["ks"] if k <= 64]; lg = np.log2(FINE); need = lambda y, t: np.nan if t > y.max() else (lambda j: lg[0] if j == 0 else lg[j - 1] + (t - y[j - 1]) / (y[j] - y[j - 1]) * (lg[j] - lg[j - 1]))(int(np.argmax(y >= t)))
 cur = lambda j: np.array([mean(big, lambda i: at(i, k)[j]) for k in FINE]); wc, rc = cur(0), cur(1); wb, rb = (np.stack([b4(big, lambda i: at(i, k)[j]) for k in FINE], 1) for j in (0, 1)); top, tb = F["s4.all.winner.all"][0], b4(big, lambda i: at(i, "all")[0])
 for k in (2, 4, 8, 16):

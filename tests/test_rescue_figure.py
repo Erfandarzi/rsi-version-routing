@@ -85,6 +85,18 @@ def test_what_the_runs_had_shipped(raw):
         for h in (0, 1): w = Router(Panel(W[h::2], W[1 - h::2]), p["Y"][h::2].astype(float)); share += [np.mean([p["names"][v] not in k for v in w.route(c)]) for c in orders]
     assert len(share) == 2200 and abs(100 * np.mean(share) - X["shipped.routed"][0]) < 1e-3
 
+def test_what_the_discarded_versions_add(raw):
+    """Routing over all versions against routing over the shipped ones. The order of the runs only breaks ties, so one order is close in every pool; the two smallest pools are repeated with all 100 orders."""
+    where = {(z["solver"], z["pid"]): i for i, z in enumerate(z for z in json.load(open(R / "generated/pools.json")) if z["N"] > 64)}; small, near = sorted(raw, key=lambda k: len(raw[k]["names"]))[:2], []
+    for key, p in raw.items():
+        at = {v: n for n, v in enumerate(p["names"])}; W, _ = vectors(p["tokens"]); ship = np.zeros(len(at), bool); ship[[at[end] for _, end in p["runs"]]] = True; L = [[at[v] for v, _ in C] for C, _ in p["runs"]]; r = np.random.default_rng(20261222)
+        orders = [np.array(list(dict.fromkeys(v for j in r.permutation(len(L)) for v in L[j]))) for _ in range(100)] if key in small else [np.arange(len(at))]; gap = []
+        for h in (0, 1):
+            w = Router(Panel(W[h::2], W[1 - h::2]), p["Y"][h::2].astype(float)); T_ = p["Y"][1 - h::2]; right = lambda c: T_[np.arange(300), w.route(c)].mean(); gap += [100 * (right(c) - right(c[ship[c]])) for c in orders]
+        d = np.mean(gap) - X[f"shipped.added.{where[key]}"][0]; assert abs(d) < (1e-3 if key in small else 1.2), (key, d); near.append(np.mean(gap))
+    gain = [X[f"shipped.added.{i}"][0] for i in range(11)]; assert len(near) == 11 and min(gain) == 0 and sum(g > 0 for g in gain) == 10 == X["shipped.added.pools"][0] and abs(np.mean(near) - X["shipped.added"][0]) < .25 and X["shipped.added"][1] > 0
+    assert abs(X["shipped.routing_all"][0] - F["s4.all.routing.all"][0]) < 1e-3 and abs(X["shipped.one_winner_all"][0] - F["s4.all.winner.all"][0]) < 1e-3 and abs(X["shipped.lead"][0] + X["shipped.added"][0] - F["s4.all.lead.all"][0]) < 1e-3
+
 def test_the_figure_in_the_paper_is_drawn_from_these_numbers(tmp_path):
     Z, N = json.load(open(R / "generated/s4.json")), np.load(R / "generated/s4.npz"); M = 100 * np.mean([N[f"A{i}"][-1][:2].mean(1) for i, z in enumerate(Z) if z["N"] > 64], 0); E = numbers(); assert np.allclose((E["winner"], E["routing"]), M, atol=1e-3) and [f"{x:.1f}" for x in M] == ["53.3", "59.3"]
     draw(E, tmp_path / "f"); assert (tmp_path / "f.svg").read_text() == (R / "figures/fig_rescue.svg").read_text()

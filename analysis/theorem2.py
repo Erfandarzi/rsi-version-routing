@@ -14,10 +14,11 @@ def terms(X, rng):
                 T[i] += np.array([np.linalg.norm(w, axis=1).mean(), np.linalg.norm(w @ A - B, axis=1).mean()]) / 40
     return T
 if __name__ == "__main__":
-    D, T = {}, []
+    D, T, size = {}, [], []
     for g in pools(65):
         if g["pid"] not in D: D[g["pid"]] = terms(vectors(g["panel"]["tokens"])[0], np.random.default_rng(20261222))
         T.append(D[g["pid"]])
-    T = np.array(T); assert T.shape == (11, 5, 2); M = T.mean(0)
-    K = {f"th.{a}.{m}": [round(float(M[i, j]), 6)] for j, a in enumerate(("noise", "dist")) for i, m in enumerate(CHECKS)} | {"th.dist.falls": [float((np.diff(T[:, :, 1], axis=1) < 0).all())]}
+        size.append(g["Y"].shape[1])
+    T = np.array(T); assert T.shape == (11, 5, 2); M = T.mean(0); last = 100 * (np.sqrt(np.log(size) / 2)[:, None] * T[:, :, 0]).mean(0)      # the last term of the bound at full size, in points
+    K = {f"th.{a}.{m}": [round(float(M[i, j]), 6)] for j, a in enumerate(("noise", "dist")) for i, m in enumerate(CHECKS)} | {f"th.term.{m}": [round(float(x), 6)] for m, x in zip(CHECKS, last)} | {"th.dist.falls": [float((np.diff(T[:, :, 1], axis=1) < 0).all())]}
     json.dump(K, open(OUT / "theorem2.json", "w"), indent=0); print(K)

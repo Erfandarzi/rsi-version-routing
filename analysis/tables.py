@@ -1,8 +1,8 @@
-"""LaTeX tables from generated/facts.json. Accuracies in %, leads in points."""
+"""LaTeX tables from generated/facts.json and explain.json. Accuracies in %, leads in points."""
 import json
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-G = Path(__file__).resolve().parents[1] / "generated"; F = json.load(open(G / "facts.json")); P = json.load(open(G / "pools.json"))
+G = Path(__file__).resolve().parents[1] / "generated"; F = json.load(open(G / "facts.json")) | json.load(open(G / "explain.json")); P = json.load(open(G / "pools.json"))
 def r(x, d=1): return str(Decimal(repr(round(float(x), 8))).quantize(Decimal(1).scaleb(-d), ROUND_HALF_UP))
 def num(x, d=1, sign=False):
     s = r(abs(x), d); neg = x < 0 and float(s) != 0; return f"$-${s}" if neg else (f"$+${s}" if sign and float(s) != 0 else s)
@@ -27,10 +27,10 @@ for i in rows:
     L.append(line(i, last)); last = P[i]["solver"]
 L += [r"\midrule", r"\rowcolor{mist}" + avg("Average of the 11 pools", "all"), r"\bottomrule", r"\end{tabular}"]; w("tab_pools.tex", L)
 # table 2: ways to use the same versions, in four settings
-POOL = {"original": "s4.all.original.lead", "best_single_version": "s4.all.best.lead", "past_winners": "s4.all.lead_past.all", "as_many_best": "s4.all.lead_many.all", "fixed_penalty": "s4.all.lead_fixed.all", "version_routing": "s4.all.lead.all"}
+POOL = {"original": "s4.all.original.lead", "shipped": "shipped.lead", "best_single_version": "s4.all.best.lead", "past_winners": "s4.all.lead_past.all", "as_many_best": "s4.all.lead_many.all", "fixed_penalty": "s4.all.lead_fixed.all", "version_routing": "s4.all.lead.all"}
 def pol(name, k, shade=False): return (r"\rowcolor{mist}" if shade else "") + f"{name} & " + " & ".join(lead(x) if x in F else r"\ld{--}{}" for x in [POOL.get(k, f"s6.{k}.lead.all")] + [f"{s}.{k}.lead.all" for s in ("s1", "s2", "s8")]) + r" \\"
 L = [r"\begin{tabular}{@{}l llll@{}}", r"\toprule", r"& \multicolumn{1}{c}{Many searches,} & \multicolumn{1}{c}{One search,} & \multicolumn{2}{c}{One search, new solvers} \\", r"\cmidrule(l){4-5}", r"What is shipped & \multicolumn{1}{c}{11 pools} & \multicolumn{1}{c}{Qwen3.5 4B} & \multicolumn{1}{c}{first test} & \multicolumn{1}{c}{second test} \\", r"\midrule",
-     r"One winner \citep{agrawal2026gepa}, accuracy & " + " & ".join(rf"\ld{{{f(k)}}}{{\%}}" for k in ("s4.all.winner.all", "s1.one_winner.all", "s2.one_winner.all", "s8.one_winner.all")) + r" \\", r"\midrule", pol("Original instruction", "original"), pol("Best single version$^{*}$", "best_single_version"), r"\addlinespace[2pt]", pol("Routing over past winners", "past_winners"), pol("Routing over as many best scores", "as_many_best"), r"\addlinespace[2pt]",
+     r"One winner \citep{agrawal2026gepa}, accuracy & " + " & ".join(rf"\ld{{{f(k)}}}{{\%}}" for k in ("s4.all.winner.all", "s1.one_winner.all", "s2.one_winner.all", "s8.one_winner.all")) + r" \\", r"\midrule", pol("Original instruction", "original"), pol("Best single version$^{*}$", "best_single_version"), r"\addlinespace[2pt]", pol("Routing over shipped versions", "shipped"), pol("Routing over past winners", "past_winners"), pol("Routing over as many best scores", "as_many_best"), r"\addlinespace[2pt]",
      pol(r"Vote \citep{wang2023selfconsistency}", "vote"), pol("First word of the question", "first_word"), pol(r"Regions \citep{wang2024mop}", "regions_embeddings"), pol(r"\quad with word counts", "regions"), pol(r"Neighbors \citep{shnitzer2023routing}", "nearest_neighbors_embeddings"), pol(r"\quad with word counts", "nearest_neighbors"), r"\addlinespace[2pt]",
      pol("Version routing", "version_routing", shade=True), pol(r"\quad with embeddings", "version_routing_embeddings"), pol(r"\quad with $\lambda=1$", "fixed_penalty"), r"\addlinespace[2pt]", pol("Control: shifted choices", "shifted"), r"\bottomrule", r"\end{tabular}"]; w("tab_search.tex", L)
 # appendix tables
